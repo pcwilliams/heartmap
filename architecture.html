@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartMap — Architecture</title>
+    <style>
+        :root {
+            --bg: #0a0a14;
+            --surface: #12121f;
+            --border: #1e1e3a;
+            --text: #e0e0f0;
+            --accent: #ff5577;
+            --accent2: #00d4ff;
+            --accent3: #3cbf4a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', system-ui, sans-serif;
+            padding: 2rem;
+            line-height: 1.6;
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #0066ff, #00ccff, #3cbf4a, #ffcc00, #ff4400);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        h2 { font-size: 1.35rem; color: var(--accent); margin: 0 0 1rem 0; }
+        h3 { font-size: 1.1rem; color: #88bbff; margin: 1.5rem 0 0.6rem 0;
+             border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+        p { margin: 0.7rem 0; color: #c0c0d0; }
+        ul { margin: 0.6rem 0 0.6rem 1.5rem; color: #c0c0d0; }
+        li { margin: 0.3rem 0; }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+        .section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+        }
+        code {
+            background: #0d0d1a;
+            color: #aaddff;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Menlo', Consolas, monospace;
+            font-size: 0.85rem;
+        }
+        pre {
+            background: #0d0d1a;
+            border: 1px solid #1e1e3a;
+            border-radius: 8px;
+            padding: 1rem;
+            color: #aaddff;
+            font-family: 'SF Mono', 'Menlo', Consolas, monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            margin: 0.6rem 0;
+        }
+        .pill {
+            display: inline-block;
+            background: #1a1a3a;
+            border: 1px solid #2a2a4a;
+            border-radius: 999px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            color: #88bbff;
+            margin: 0 0.2rem;
+        }
+        .fig {
+            margin: 1.25rem 0;
+            padding: 1rem;
+            background: #0d0d1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .fig svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+        .figcap {
+            font-size: 0.82rem;
+            color: #8888a8;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 720px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
+        .mermaid { display: flex; justify-content: center; }
+        .ramp-row {
+            display: flex; align-items: center; gap: 0.6rem;
+            margin: 0.3rem 0;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.8rem;
+        }
+        .swatch {
+            width: 14px; height: 14px; border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+        .toc {
+            columns: 2;
+            column-gap: 2rem;
+            font-size: 0.88rem;
+        }
+        .toc a { color: #88bbff; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .toc li { break-inside: avoid; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: 'dark',
+        themeVariables: {
+          primaryColor: '#1a1a3e',
+          primaryTextColor: '#e0e0f0',
+          primaryBorderColor: '#ff5577',
+          lineColor: '#ff5577',
+          secondaryColor: '#0d0d1a',
+          tertiaryColor: '#12121f'
+        }
+      });
+    </script>
+</head>
+<body>
+    <h1>HeartMap</h1>
+    <p class="subtitle">A 3D landscape of your heart rate — or step count. Architecture deep-dive.</p>
+
+    <div style="text-align:center; margin: 32px 0 40px;">
+        <div style="display:flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+            <div style="background:#000; border-radius:40px; padding:12px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+                <img src="heartmap-bpm.png" alt="Heart rate surface — April 2025" style="width: 220px; border-radius: 24px; display:block;">
+            </div>
+            <div style="background:#000; border-radius:40px; padding:12px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+                <img src="heartmap-steps.png" alt="Step count surface — June 2025" style="width: 220px; border-radius: 24px; display:block;">
+            </div>
+            <div style="background:#000; border-radius:40px; padding:12px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+                <img src="heartmap-score.png" alt="Heart Score with efficiency scatter — April 2026" style="width: 220px; border-radius: 24px; display:block;">
+            </div>
+        </div>
+        <p style="color:#888; font-size: 0.85rem; margin-top: 20px; max-width: 720px; margin-left: auto; margin-right: auto;">
+            <strong>Left:</strong> heart-rate surface, April 2025 — morning workout peaks 150&ndash;158&nbsp;bpm visibly red on the ridgelines, resting nights blue at the floor, splines connecting the top-3 peak cards to their moments on the surface.
+            <strong>Centre:</strong> step-count surface, June 2025 — daily walks and runs as green-gold ridges with a single 3,643-step spike catching amber.
+            <strong>Right:</strong> Heart Score pane, April 2026 — composite score 91 ("Excellent"), Active-Minutes card tapped to reveal the HR-vs-steps scatter with a 9 bpm / 1,000-steps fit line.
+        </p>
+    </div>
+
+    <div class="section">
+        <h2>Contents</h2>
+        <ol class="toc">
+            <li><a href="#intro">Introduction</a></li>
+            <li><a href="#endtoend">End-to-end data flow</a></li>
+            <li><a href="#displaymode">The DisplayMode enum</a></li>
+            <li><a href="#aggregation">From samples to a grid</a></li>
+            <li><a href="#threephase">Three-phase data load</a></li>
+            <li><a href="#mesh">Mesh layout &amp; axes</a></li>
+            <li><a href="#ramps">Fixed colour scales</a></li>
+            <li><a href="#smoothing">Smoothing &amp; raw/smoothed decoupling</a></li>
+            <li><a href="#modefade">Mode crossfade</a></li>
+            <li><a href="#connectors">Peak-to-surface spline connectors</a></li>
+            <li><a href="#renderloop">Render loop, per frame</a></li>
+            <li><a href="#health">Health tab &amp; cardiovascular scoring</a></li>
+            <li><a href="#testing">Testability</a></li>
+            <li><a href="#cli">CLI export &amp; launch args</a></li>
+            <li><a href="#filemap">File map</a></li>
+        </ol>
+    </div>
+
+    <div class="section" id="intro">
+        <h2>1 &mdash; Introduction</h2>
+        <p>HeartMap reads up to two years of health history from Apple Health and renders it as a 3D landscape. A segmented toggle in the header lets you flip between two views of that history &mdash; <strong>heart rate</strong> (BPM as height, blue&nbsp;&rarr;&nbsp;red scale) and <strong>step count</strong> (30-min step buckets as height, green&nbsp;&rarr;&nbsp;gold&nbsp;&rarr;&nbsp;amber). Hours of the day run across the front axis, days of the month recede into the depth, and the active metric becomes both the height and the colour. A drag-scroll slider plus chevron buttons lets you walk back through 24 months. Two overlays explain what you&rsquo;re looking at &mdash; a mode-aware colour scale + loading gauge in the top-left, and the month&rsquo;s three highest peak moments (with the workouts that produced them) in the top-right, linked by thin spline connectors to their ridges on the surface.</p>
+
+        <p>The architecture is small &mdash; around a dozen Swift files for the live app, plus a Metal shader pair and a pure-logic test target. No external dependencies. The interesting design decisions sit at five boundaries:</p>
+
+        <ul>
+            <li><strong>Where to do the aggregation</strong> &mdash; once at load, on a background task, never on the main thread during a drag.</li>
+            <li><strong>How to make the slider feel buttery</strong> &mdash; smooth lerp on the GPU side, O(1) lookups on the CPU side, fixed-dimension grids so the morph doesn&rsquo;t snap when February becomes March.</li>
+            <li><strong>How to keep colour scales comparable across months</strong> &mdash; fixed perceptual ramps instead of per-month auto-stretching.</li>
+            <li><strong>How to keep the same rendering pipeline serving two metrics</strong> &mdash; a <code>DisplayMode</code> enum owns each metric&rsquo;s scale endpoints and colour ramp; the renderer is fully data-agnostic and a mode flip is just a palette crossfade.</li>
+            <li><strong>How to keep peak colours faithful to the raw BPM</strong> &mdash; decouple colour from smoothed geometry. An isolated 150&nbsp;bpm spike gets smoothed into a gentle hump (for continuity) but its colour comes from the raw pre-smooth value (so it renders red, not cyan).</li>
+        </ul>
+    </div>
+
+    <div class="section" id="endtoend">
+        <h2>2 &mdash; End-to-end data flow</h2>
+        <p>HealthKit delivers three streams per month: heart-rate samples, workout sessions, and 30-minute step-count buckets. The view model fetches them per-month rather than in one huge 24-month query, building the current month&rsquo;s grids first and publishing immediately. Older months stream in on a background task; everything gets persisted to a disk cache so the next launch is near-instant.</p>
+        <div class="mermaid">
+            graph TD
+                HK1[heartRate<br/>HKSampleQuery per month] --> Svc[HealthKitService<br/>actor]
+                HK2[workouts<br/>HKSampleQuery once] --> Svc
+                HK3[stepCount<br/>HKStatisticsCollectionQuery<br/>30-min intervals per month] --> Svc
+                Svc --> VM[HeartMapViewModel<br/>@MainActor]
+                Demo[Demo generators<br/>fallback / simulator] -.->|when empty| VM
+                Disk[GridCacheStore<br/>v1/heart-N.json<br/>v1/steps-N.json] <-->|load + save| VM
+                VM -->|Aggregators + Correlators<br/>current month first,<br/>then 23 in background| Build[HR / Step grids<br/>+ top peaks]
+                Build --> VM
+                VM -->|@Published currentSurface<br/>topPeaks, monthsLoaded,<br/>displayMode| CV[ContentView]
+                CV --> MV[HeartMapMetalView]
+                MV --> R[HeartMapRenderer]
+                R -->|3D mesh + axes + MVP| GPU[Metal GPU]
+                CV --> Sc[ScaleOverlay]
+                CV --> Ac[ActivityOverlay]
+                CV --> Ax[AxisLabels]
+                CV --> Pc[PeakConnectors]
+                Ax -->|project via R| R
+                Pc -->|project via R<br/>+ surfaceTargetYAt| R
+                Ac -->|PeakAnchorsKey| Pc
+                CV -->|drag| Slider[MonthSlider + chevrons]
+                Slider --> VM
+                CV -->|tap toggle| Mode[ModeToggle]
+                Mode --> VM
+        </div>
+    </div>
+
+    <div class="section" id="displaymode">
+        <h2>3 &mdash; The DisplayMode enum</h2>
+        <p>Two metrics share one rendering pipeline. The key is the <code>DisplayMode</code> enum, which owns the <strong>only</strong> per-metric knobs the renderer needs:</p>
+
+        <ul>
+            <li><code>scaleMin</code>, <code>scaleMax</code> &mdash; the fixed endpoints used to normalise raw values into [0,&nbsp;1] for the shader.</li>
+            <li>A ramp function <code>DisplayMode.color(t, mode:)</code> that dispatches to <code>heartColor(_)</code> or <code>stepsColor(_)</code>.</li>
+        </ul>
+
+        <p>Everything else &mdash; the mesh, smoothing, camera, axis lines, the crossfade machinery &mdash; is fully data-agnostic. The renderer&rsquo;s generic entry point is:</p>
+
+        <pre>func setGrid(
+    cells: [[Double?]],
+    daysInMonth: Int,
+    bucketsPerDay: Int,
+    scaleMin: Double,
+    scaleMax: Double,
+    mode: DisplayMode,
+    animated: Bool
+)</pre>
+
+        <p>Two thin convenience wrappers &mdash; <code>setGrid(_ grid: HeartRateGrid)</code> and <code>setGrid(_ grid: StepGrid)</code> &mdash; fill in the right constants. Callers outside the rendering layer don&rsquo;t think about colour ramps or scale endpoints; they just hand over a grid and a mode tag.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DisplayMode as the single per-mode parameter">
+                <defs>
+                    <linearGradient id="hr-band" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0" stop-color="#0019ff"/>
+                        <stop offset="0.20" stop-color="#1a66ff"/>
+                        <stop offset="0.40" stop-color="#00ffff"/>
+                        <stop offset="0.53" stop-color="#00ff00"/>
+                        <stop offset="0.67" stop-color="#ffff00"/>
+                        <stop offset="0.73" stop-color="#ff9900"/>
+                        <stop offset="0.93" stop-color="#ff0000"/>
+                        <stop offset="1" stop-color="#ff0000"/>
+                    </linearGradient>
+                    <linearGradient id="st-band" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0" stop-color="#082010"/>
+                        <stop offset="0.06" stop-color="#1a4028"/>
+                        <stop offset="0.25" stop-color="#3cbf4a"/>
+                        <stop offset="0.50" stop-color="#c7ee12"/>
+                        <stop offset="0.75" stop-color="#ffb505"/>
+                        <stop offset="1" stop-color="#ff6a00"/>
+                    </linearGradient>
+                </defs>
+                <!-- DisplayMode box -->
+                <rect x="380" y="70" width="200" height="80" rx="12" fill="#12121f" stroke="#ff5577" stroke-width="1.5"/>
+                <text x="480" y="100" text-anchor="middle" fill="#e0e0f0" font-family="SF Pro" font-size="16" font-weight="bold">DisplayMode</text>
+                <text x="480" y="125" text-anchor="middle" fill="#88bbff" font-family="SF Mono" font-size="11">scaleMin / scaleMax</text>
+                <text x="480" y="140" text-anchor="middle" fill="#88bbff" font-family="SF Mono" font-size="11">color(t, mode:)</text>
+
+                <!-- Heart feed -->
+                <rect x="40" y="40" width="200" height="40" rx="8" fill="#1a1027" stroke="#ff3355"/>
+                <text x="140" y="65" text-anchor="middle" fill="#ffbbcc" font-family="SF Pro" font-size="13">.heart — 40..190 bpm</text>
+                <rect x="40" y="90" width="200" height="14" fill="url(#hr-band)" rx="4"/>
+
+                <!-- Steps feed -->
+                <rect x="40" y="140" width="200" height="40" rx="8" fill="#0e1f10" stroke="#3cbf4a"/>
+                <text x="140" y="165" text-anchor="middle" fill="#b8e7b0" font-family="SF Pro" font-size="13">.steps — 0..4000 /30m</text>
+                <rect x="40" y="190" width="200" height="14" fill="url(#st-band)" rx="4"/>
+
+                <!-- arrows from modes into DisplayMode -->
+                <path d="M 240 100 L 378 105" stroke="#ff3355" stroke-width="1.5" fill="none" marker-end="url(#am)"/>
+                <path d="M 240 155 L 378 125" stroke="#3cbf4a" stroke-width="1.5" fill="none" marker-end="url(#am)"/>
+
+                <!-- Renderer box -->
+                <rect x="720" y="70" width="200" height="80" rx="12" fill="#0d1a2a" stroke="#88bbff"/>
+                <text x="820" y="100" text-anchor="middle" fill="#e0e0f0" font-family="SF Pro" font-size="16" font-weight="bold">HeartMapRenderer</text>
+                <text x="820" y="120" text-anchor="middle" fill="#9fb4d0" font-family="SF Mono" font-size="11">data-agnostic pipeline</text>
+                <text x="820" y="135" text-anchor="middle" fill="#9fb4d0" font-family="SF Mono" font-size="11">(mesh, smooth, camera)</text>
+
+                <!-- arrow DisplayMode -> renderer -->
+                <path d="M 580 110 L 718 110" stroke="#88bbff" stroke-width="1.5" fill="none" marker-end="url(#am)"/>
+                <text x="649" y="100" text-anchor="middle" fill="#9fb4d0" font-family="SF Mono" font-size="10">scaleMin..Max + color()</text>
+
+                <defs>
+                    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                        <polygon points="0 0, 10 5, 0 10" fill="#88bbff"/>
+                    </marker>
+                </defs>
+            </svg>
+            <div class="figcap">Each mode contributes a fixed scale + a colour ramp. The renderer reads those as plain parameters; it never branches on metric.</div>
+        </div>
+
+        <h3>Persistence</h3>
+        <p>The selected mode is written to <code>UserDefaults</code> under <code>heartmap.displayMode</code> on every flip. On launch the view model reads it back so the app opens in whichever view you last used. Launch args (<code>-mode heart</code>, <code>-mode steps</code>) override the persisted value for scripted screenshot runs.</p>
+    </div>
+
+    <div class="section" id="aggregation">
+        <h2>4 &mdash; From samples to a grid</h2>
+
+        <h3>The raw input</h3>
+        <p>Apple Health stores heart-rate readings as <code>HKQuantitySample</code>s (each with start/end and a value in <code>count/min</code>). <code>HealthKitService</code> wraps the query in a thin actor. A second method returns <code>WorkoutSession</code>s; a third returns 30-minute step-count buckets via <code>HKStatisticsCollectionQuery</code>. The service does I/O and translation only &mdash; no smoothing, no filtering, no caching.</p>
+
+        <h3>Bucketing &mdash; turning a stream into a grid</h3>
+        <p><code>HeartRateAggregator.buildGrid</code> takes a flat sample array and a month anchor, and returns a <code>HeartRateGrid</code> that is two-dimensional: rows are days of the month, columns are time-of-day buckets. The default is 48 buckets (30-minute slots). Each cell is the <em>average</em> BPM of every sample that fell inside it, or <code>nil</code> if no readings landed in that slot.</p>
+
+        <p><code>StepAggregator.buildGrid</code> is structurally identical but sums instead of averages &mdash; summing is the natural aggregation for counts.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bucketing samples into a day×bucket grid">
+                <!-- Timeline of samples -->
+                <text x="30" y="25" fill="#e0e0f0" font-size="13" font-family="SF Pro" font-weight="600">Raw heart-rate samples (one day)</text>
+                <line x1="30" y1="70" x2="870" y2="70" stroke="#2a2a4a" stroke-width="1"/>
+                <text x="30" y="90" fill="#888" font-size="10" font-family="SF Mono">00:00</text>
+                <text x="870" y="90" fill="#888" font-size="10" font-family="SF Mono" text-anchor="end">24:00</text>
+                <!-- sample dots -->
+                <g fill="#4af">
+                    <circle cx="80" cy="70" r="2.5"/>
+                    <circle cx="110" cy="70" r="2.5"/>
+                    <circle cx="140" cy="70" r="2.5"/>
+                    <circle cx="200" cy="70" r="2.5"/>
+                    <circle cx="260" cy="70" r="2.5"/>
+                    <circle cx="280" cy="70" r="2.5"/>
+                </g>
+                <g fill="#ff6a00">
+                    <circle cx="320" cy="70" r="3"/>
+                    <circle cx="330" cy="70" r="3"/>
+                    <circle cx="340" cy="70" r="3"/>
+                    <circle cx="350" cy="70" r="3"/>
+                    <circle cx="360" cy="70" r="3"/>
+                    <circle cx="370" cy="70" r="3"/>
+                </g>
+                <g fill="#4af">
+                    <circle cx="400" cy="70" r="2.5"/>
+                    <circle cx="440" cy="70" r="2.5"/>
+                    <circle cx="490" cy="70" r="2.5"/>
+                    <circle cx="540" cy="70" r="2.5"/>
+                    <circle cx="580" cy="70" r="2.5"/>
+                </g>
+                <g fill="#ffb505">
+                    <circle cx="620" cy="70" r="2.8"/>
+                    <circle cx="640" cy="70" r="2.8"/>
+                    <circle cx="660" cy="70" r="2.8"/>
+                </g>
+                <g fill="#4af">
+                    <circle cx="720" cy="70" r="2.5"/>
+                    <circle cx="770" cy="70" r="2.5"/>
+                    <circle cx="820" cy="70" r="2.5"/>
+                </g>
+
+                <!-- arrows down -->
+                <path d="M 450 90 L 450 130" stroke="#88bbff" stroke-width="1.5" fill="none" marker-end="url(#amb)"/>
+                <text x="460" y="115" fill="#9fb4d0" font-size="11" font-family="SF Mono">minute-of-day / 30</text>
+
+                <!-- 48 buckets row -->
+                <text x="30" y="155" fill="#e0e0f0" font-size="13" font-family="SF Pro" font-weight="600">48 buckets (30-min slots)</text>
+                <g transform="translate(30 165)">
+                    <rect x="0" y="0" width="840" height="22" fill="#12121f" stroke="#2a2a4a"/>
+                    <!-- tick lines -->
+                    <g stroke="#2a2a4a" stroke-width="0.5">
+                        <line x1="0" y1="0" x2="0" y2="22"/>
+                        <line x1="105" y1="0" x2="105" y2="22"/>
+                        <line x1="210" y1="0" x2="210" y2="22"/>
+                        <line x1="315" y1="0" x2="315" y2="22"/>
+                        <line x1="420" y1="0" x2="420" y2="22"/>
+                        <line x1="525" y1="0" x2="525" y2="22"/>
+                        <line x1="630" y1="0" x2="630" y2="22"/>
+                        <line x1="735" y1="0" x2="735" y2="22"/>
+                        <line x1="840" y1="0" x2="840" y2="22"/>
+                    </g>
+                    <!-- highlighted bucket (workout) -->
+                    <rect x="280" y="0" width="17.5" height="22" fill="#ff4400" opacity="0.75"/>
+                    <rect x="297" y="0" width="17.5" height="22" fill="#ff2200" opacity="0.85"/>
+                    <text x="288" y="15" text-anchor="middle" fill="#fff" font-size="9" font-family="SF Mono" font-weight="bold">avg</text>
+                </g>
+                <text x="30" y="205" fill="#888" font-size="9.5" font-family="SF Mono">00</text>
+                <text x="133" y="205" fill="#888" font-size="9.5" font-family="SF Mono">06</text>
+                <text x="238" y="205" fill="#888" font-size="9.5" font-family="SF Mono">12</text>
+                <text x="343" y="205" fill="#888" font-size="9.5" font-family="SF Mono">18</text>
+                <text x="858" y="205" fill="#888" font-size="9.5" font-family="SF Mono" text-anchor="end">24</text>
+
+                <!-- arrow down to grid -->
+                <path d="M 450 215 L 450 235" stroke="#88bbff" stroke-width="1.5" fill="none" marker-end="url(#amb)"/>
+                <text x="460" y="230" fill="#9fb4d0" font-size="11" font-family="SF Mono">repeat for every day → 31 × 48 grid</text>
+
+                <!-- grid preview: 6 rows × 48 cols mini -->
+                <text x="30" y="260" fill="#e0e0f0" font-size="13" font-family="SF Pro" font-weight="600">Month grid (31 days × 48 buckets)</text>
+                <g transform="translate(30 270)">
+                    <rect x="0" y="0" width="840" height="20" fill="#0a0f2e"/>
+                    <g>
+                        <rect x="0" y="0" width="840" height="3.3" fill="url(#hr-band2)" opacity="0.8"/>
+                        <rect x="0" y="3.3" width="840" height="3.3" fill="url(#hr-band2)" opacity="0.85"/>
+                        <rect x="0" y="6.6" width="840" height="3.3" fill="url(#hr-band2)" opacity="0.9"/>
+                        <rect x="0" y="9.9" width="840" height="3.3" fill="url(#hr-band2)" opacity="0.75"/>
+                        <rect x="0" y="13.2" width="840" height="3.3" fill="url(#hr-band2)" opacity="0.85"/>
+                        <rect x="0" y="16.5" width="840" height="3.4" fill="url(#hr-band2)" opacity="0.7"/>
+                    </g>
+                </g>
+                <defs>
+                    <linearGradient id="hr-band2" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0" stop-color="#1a1a3a"/>
+                        <stop offset="0.30" stop-color="#4488ff"/>
+                        <stop offset="0.45" stop-color="#00dddd"/>
+                        <stop offset="0.60" stop-color="#33ff33"/>
+                        <stop offset="0.70" stop-color="#ffff00"/>
+                        <stop offset="0.75" stop-color="#ff9900"/>
+                        <stop offset="0.80" stop-color="#ff2200"/>
+                        <stop offset="0.90" stop-color="#1a1a3a"/>
+                        <stop offset="1" stop-color="#1a1a3a"/>
+                    </linearGradient>
+                    <marker id="amb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                        <polygon points="0 0, 10 5, 0 10" fill="#88bbff"/>
+                    </marker>
+                </defs>
+            </svg>
+            <div class="figcap">Samples land in buckets by <code>hour × 60 + minute / minutesPerBucket</code>. Because bucketing is done in minute-of-day space, <code>bucketsPerDay</code> can be any divisor of 1440 (24, 48, 96, 144, 288).</div>
+        </div>
+
+        <h3>Activity correlation</h3>
+        <p>Once a month&rsquo;s grid is built, <code>ActivityCorrelator</code> (heart) and <code>StepActivityCorrelator</code> (steps) walk each day, find the peak bucket, and match it with the workout whose midpoint sits closest in time on the same day. <code>topPeaks(_, limit:)</code> sorts by descending peak value and keeps the top three for the activity overlay. Pure functions &mdash; no HealthKit, no UIKit &mdash; so the matching logic is fully unit tested with hand-built workouts.</p>
+    </div>
+
+    <div class="section" id="threephase">
+        <h2>5 &mdash; Three-phase data load</h2>
+        <p>Earlier versions fired one huge 24-month HK query per metric. For a heavy Apple Watch user that was several seconds of I/O while the user stared at a spinner. The current design splits it into three phases and adds a disk cache so warm launches are near-instant.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-phase data load timeline">
+                <!-- Axis -->
+                <line x1="60" y1="260" x2="900" y2="260" stroke="#2a2a4a" stroke-width="1"/>
+                <g fill="#888" font-size="10" font-family="SF Mono">
+                    <text x="60" y="278">0 ms</text>
+                    <text x="280" y="278" text-anchor="middle">~few ms</text>
+                    <text x="520" y="278" text-anchor="middle">~500 ms</text>
+                    <text x="900" y="278" text-anchor="end">~N seconds (24 months)</text>
+                </g>
+
+                <!-- Phase 1 -->
+                <rect x="60" y="40" width="180" height="200" rx="8" fill="#0e1a2e" stroke="#3cbf4a"/>
+                <text x="150" y="62" text-anchor="middle" fill="#b8e7b0" font-size="13" font-weight="bold">Phase 1</text>
+                <text x="150" y="80" text-anchor="middle" fill="#b8e7b0" font-size="11">Cache seed (sync)</text>
+                <text x="80" y="105" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Read last session&apos;s plists</text>
+                <text x="80" y="120" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">from <tspan fill="#aaddff" font-family="SF Mono">caches/HeartMap/v1</tspan></text>
+                <text x="80" y="145" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Publish current month</text>
+                <text x="80" y="160" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">→ surface visible frame 1</text>
+                <text x="80" y="185" fill="#9fb4d0" font-size="9.5" font-family="SF Mono">isLoading = false</text>
+                <text x="80" y="205" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">No HealthKit I/O yet</text>
+
+                <!-- Phase 2 -->
+                <rect x="260" y="40" width="240" height="200" rx="8" fill="#2a1a1a" stroke="#ff5577"/>
+                <text x="380" y="62" text-anchor="middle" fill="#ffbbcc" font-size="13" font-weight="bold">Phase 2</text>
+                <text x="380" y="80" text-anchor="middle" fill="#ffbbcc" font-size="11">Current month refresh</text>
+                <text x="280" y="105" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Fetch workouts (full range)</text>
+                <text x="280" y="125" fill="#c0c0d0" font-size="10.5" font-family="SF Pro"><tspan font-family="SF Mono" fill="#aaddff">async let</tspan> HR + bucketed steps</text>
+                <text x="280" y="140" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">for CURRENT month only</text>
+                <text x="280" y="165" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Build both grids off-main</text>
+                <text x="280" y="180" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Republish + cache</text>
+                <text x="280" y="205" fill="#9fb4d0" font-size="9.5" font-family="SF Mono">~300–500 ms typical</text>
+
+                <!-- Phase 3 -->
+                <rect x="520" y="40" width="380" height="200" rx="8" fill="#1a1a3a" stroke="#88bbff"/>
+                <text x="710" y="62" text-anchor="middle" fill="#ccddff" font-size="13" font-weight="bold">Phase 3</text>
+                <text x="710" y="80" text-anchor="middle" fill="#ccddff" font-size="11">Older months stream in (background)</text>
+                <text x="540" y="105" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Detached <tspan font-family="SF Mono" fill="#aaddff">utility</tspan> task walks <tspan font-family="SF Mono" fill="#aaddff">i = 1..23</tspan></text>
+                <text x="540" y="130" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Each month: parallel bounded HR + steps fetch</text>
+                <text x="540" y="150" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Aggregate → publish → persist</text>
+                <text x="540" y="175" fill="#c0c0d0" font-size="10.5" font-family="SF Pro">Scroll-ahead hits cached slots instantly</text>
+                <text x="540" y="210" fill="#9fb4d0" font-size="9.5" font-family="SF Mono">progress gauge tracks the active mode</text>
+
+                <!-- Tick timeline -->
+                <circle cx="60" cy="260" r="4" fill="#3cbf4a"/>
+                <circle cx="255" cy="260" r="4" fill="#ff5577"/>
+                <circle cx="515" cy="260" r="4" fill="#88bbff"/>
+            </svg>
+            <div class="figcap">Warm launches show the surface on frame one; fresh data for the current month appears within ~½s; older months quietly fill in behind the scenes.</div>
+        </div>
+
+        <h3>The cache format</h3>
+        <p>Each month&rsquo;s grid is serialised to <code>caches/HeartMap/v1/heart-N.json</code> or <code>steps-N.json</code>. The <code>v1</code> folder prefix doubles as a schema version &mdash; bump it to invalidate old caches. JSON over binary plist because <code>PropertyListEncoder</code> has a longstanding bug round-tripping <code>[[Double?]]</code>; <code>JSONEncoder</code> handles nested optionals cleanly. The empty-grid sentinels <code>minBpm = .infinity, maxBpm = -.infinity</code> are handled via <code>nonConformingFloatEncodingStrategy = .convertToString(positiveInfinity: &quot;+Inf&quot;, ...)</code>.</p>
+    </div>
+
+    <div class="section" id="mesh">
+        <h2>6 &mdash; Mesh layout &amp; axes</h2>
+        <p>The renderer treats the grid as a height field on a unit cube: X spans <code>[-1.05, +1.05]</code> across the hour buckets, Z spans <code>[-1.05, +1.05]</code> across the days (oldest at the back, newest at the front), and Y is the normalised value times <code>heightScale = 1.1</code>. The mesh is built from triangle pairs &mdash; two triangles per (day, bucket) cell &mdash; with face normals computed from the cross product of the two edges.</p>
+
+        <p>To make per-cell morphing work across months of different lengths, the renderer always uses a fixed 31-row grid. Shorter months pad the back rows with the data mask cleared.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mesh axes and camera">
+                <!-- Iso cube -->
+                <g transform="translate(360 200)" stroke="#88bbff" stroke-width="1" fill="none">
+                    <!-- back square -->
+                    <polygon points="-160,-90 160,-90 240,-30 -80,-30" fill="#1a1a3a" opacity="0.55"/>
+                    <!-- front square -->
+                    <polygon points="-160,30 160,30 240,90 -80,90" fill="#12121f" opacity="0.85"/>
+                    <!-- left side -->
+                    <polygon points="-160,-90 -80,-30 -80,90 -160,30" fill="#1e1e3a" opacity="0.55"/>
+                    <!-- right side -->
+                    <polygon points="160,-90 240,-30 240,90 160,30" fill="#0d1a2a" opacity="0.55"/>
+                </g>
+                <!-- Axis labels -->
+                <text x="360" y="332" text-anchor="middle" fill="#e0e0f0" font-size="13" font-family="SF Pro" font-weight="600">X: hour 0 → 24 (front edge)</text>
+                <text x="660" y="245" fill="#e0e0f0" font-size="13" font-family="SF Pro" font-weight="600">Z: day 1 (back) → 31 (front)</text>
+                <text x="170" y="100" fill="#e0e0f0" font-size="13" font-family="SF Pro" font-weight="600">Y: value × heightScale</text>
+                <!-- Camera -->
+                <g transform="translate(620 80)">
+                    <circle r="14" fill="#ff5577" opacity="0.85"/>
+                    <text y="32" text-anchor="middle" fill="#ffbbcc" font-size="10" font-family="SF Mono">camera</text>
+                    <text y="44" text-anchor="middle" fill="#ffbbcc" font-size="10" font-family="SF Mono">az 40° el 30°</text>
+                    <text y="56" text-anchor="middle" fill="#ffbbcc" font-size="10" font-family="SF Mono">fov 50° dist 5.2</text>
+                </g>
+                <path d="M 614 90 L 520 170" stroke="#ff5577" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+
+                <!-- Hour tick marks along front edge (zMax) -->
+                <g transform="translate(360 290)" fill="#9fb4d0" font-family="SF Mono" font-size="10">
+                    <line x1="-160" y1="0" x2="-160" y2="10" stroke="#9fb4d0"/>
+                    <text x="-160" y="22" text-anchor="middle">0</text>
+                    <line x1="-80" y1="0" x2="-80" y2="10" stroke="#9fb4d0"/>
+                    <text x="-80" y="22" text-anchor="middle">6</text>
+                    <line x1="0" y1="0" x2="0" y2="10" stroke="#9fb4d0"/>
+                    <text x="0" y="22" text-anchor="middle">12</text>
+                    <line x1="80" y1="0" x2="80" y2="10" stroke="#9fb4d0"/>
+                    <text x="80" y="22" text-anchor="middle">18</text>
+                    <line x1="160" y1="0" x2="160" y2="10" stroke="#9fb4d0"/>
+                    <text x="160" y="22" text-anchor="middle">24</text>
+                </g>
+            </svg>
+            <div class="figcap">Camera locked at azimuth 40°, elevation 30° so SwiftUI axis labels and peak connectors can project through a static MVP without jitter.</div>
+        </div>
+
+        <h3>Front-edge axes with projected labels</h3>
+        <p>Two subtle white axis lines run along the front and right edges of the cube &mdash; the edges closest to the camera. Tick marks project outward every 6&nbsp;hours and every 5&nbsp;days. The numeric labels themselves are SwiftUI <code>Text</code>s positioned via <code>HeartMapRenderer.project(_:viewSize:)</code>, which uses the renderer&rsquo;s current MVP matrix to map a world-space point to view coordinates. Because the camera is locked, the labels are perfectly stable.</p>
+    </div>
+
+    <div class="section" id="ramps">
+        <h2>7 &mdash; Fixed colour scales</h2>
+        <p>An early prototype auto-scaled to each month&rsquo;s observed min/max. It looked colourful but it lied: a 170&nbsp;bpm peak in January would appear identical to a 140&nbsp;bpm peak in April because both maps stretched their range to the full ramp. The user couldn&rsquo;t compare months at a glance.</p>
+        <p>Both ramps use <strong>fixed</strong> endpoints. Every month in the 24-month window uses the same value&rarr;colour mapping.</p>
+
+        <h3>Heart-rate ramp</h3>
+        <div class="fig">
+            <svg viewBox="0 0 840 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Heart rate colour ramp with breakpoints">
+                <defs>
+                    <linearGradient id="hr-big" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0.00" stop-color="#0019ff"/>
+                        <stop offset="0.20" stop-color="#1a66ff"/>
+                        <stop offset="0.40" stop-color="#00ffff"/>
+                        <stop offset="0.53" stop-color="#00ff00"/>
+                        <stop offset="0.67" stop-color="#ffff00"/>
+                        <stop offset="0.73" stop-color="#ff9900"/>
+                        <stop offset="0.93" stop-color="#ff0000"/>
+                        <stop offset="1.00" stop-color="#ff0000"/>
+                    </linearGradient>
+                </defs>
+                <rect x="40" y="20" width="760" height="30" fill="url(#hr-big)" rx="4"/>
+                <g font-family="SF Mono" font-size="10" fill="#ccddff">
+                    <text x="40" y="70" text-anchor="middle">40</text>
+                    <text x="192" y="70" text-anchor="middle">70</text>
+                    <text x="344" y="70" text-anchor="middle">100</text>
+                    <text x="443" y="70" text-anchor="middle">120</text>
+                    <text x="549" y="70" text-anchor="middle">140</text>
+                    <text x="602" y="70" text-anchor="middle">150</text>
+                    <text x="747" y="70" text-anchor="middle">180</text>
+                    <text x="800" y="70" text-anchor="middle">190</text>
+                </g>
+                <g font-family="SF Pro" font-size="10" fill="#8888a8">
+                    <text x="40" y="92" text-anchor="middle">deep blue</text>
+                    <text x="192" y="92" text-anchor="middle">cyan-blue</text>
+                    <text x="344" y="92" text-anchor="middle">cyan</text>
+                    <text x="443" y="92" text-anchor="middle">green</text>
+                    <text x="549" y="92" text-anchor="middle">yellow</text>
+                    <text x="602" y="92" text-anchor="middle">orange-red</text>
+                    <text x="747" y="92" text-anchor="middle">deep red</text>
+                    <text x="800" y="92" text-anchor="middle">max red</text>
+                </g>
+                <!-- red zone marker -->
+                <line x1="602" y1="15" x2="602" y2="55" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>
+                <text x="602" y="12" text-anchor="middle" fill="#fff" font-size="9" font-family="SF Pro" font-weight="bold">red zone starts</text>
+            </svg>
+            <div class="figcap">Breakpoints tuned for a 60-year-old: 150 bpm is orange-red (not yellow), 140 is yellow, 180+ is pure red. The AHA&rsquo;s 85% max-HR for a 60-year-old (~144) lands right at the yellow→orange transition.</div>
+        </div>
+
+        <h3>Step ramp</h3>
+        <div class="fig">
+            <svg viewBox="0 0 840 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Step count colour ramp">
+                <defs>
+                    <linearGradient id="st-big" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0.00" stop-color="#082010"/>
+                        <stop offset="0.06" stop-color="#1a4028"/>
+                        <stop offset="0.25" stop-color="#3cbf4a"/>
+                        <stop offset="0.50" stop-color="#c7ee12"/>
+                        <stop offset="0.75" stop-color="#ffb505"/>
+                        <stop offset="1.00" stop-color="#ff6a00"/>
+                    </linearGradient>
+                </defs>
+                <rect x="40" y="20" width="760" height="30" fill="url(#st-big)" rx="4"/>
+                <g font-family="SF Mono" font-size="10" fill="#ccddff">
+                    <text x="40" y="70" text-anchor="middle">0</text>
+                    <text x="86" y="70" text-anchor="middle">250</text>
+                    <text x="230" y="70" text-anchor="middle">1000</text>
+                    <text x="420" y="70" text-anchor="middle">2000</text>
+                    <text x="610" y="70" text-anchor="middle">3000</text>
+                    <text x="800" y="70" text-anchor="middle">4000+</text>
+                </g>
+                <g font-family="SF Pro" font-size="10" fill="#8888a8">
+                    <text x="40" y="92" text-anchor="middle">deep forest</text>
+                    <text x="86" y="92" text-anchor="middle">teal-green</text>
+                    <text x="230" y="92" text-anchor="middle">walking green</text>
+                    <text x="420" y="92" text-anchor="middle">lime</text>
+                    <text x="610" y="92" text-anchor="middle">gold</text>
+                    <text x="800" y="92" text-anchor="middle">amber</text>
+                </g>
+            </svg>
+            <div class="figcap">Steps per 30-min bucket. A steady run produces ~3000–3500 steps in 30 min, so 4000 is &ldquo;pure amber&rdquo; only for sustained hard effort.</div>
+        </div>
+
+        <h3>The &ldquo;no data&rdquo; floor</h3>
+        <p>Empty cells &mdash; future days within the current month, gaps in history &mdash; render in a distinct deep navy (<code>#0a0f2e</code>), visually separate from any legitimate low-value colour in either palette. The renderer keeps a per-cell data mask alongside the height field, and the smoothing pass refuses to bleed populated heights into empty cells &mdash; so the data/no-data boundary stays crisp instead of feathering out.</p>
+    </div>
+
+    <div class="section" id="smoothing">
+        <h2>8 &mdash; Smoothing &amp; raw/smoothed decoupling</h2>
+        <p>The surface is smoothed with a mask-aware separable <code>[1, 2, 1] / 4</code> blur (two passes, horizontal then vertical). This turns polygonal stair-step geometry into a continuous flow &mdash; visually critical for revealing warm-up ramps and post-workout recovery curves.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Smoothing kernel">
+                <!-- input row -->
+                <text x="20" y="40" fill="#e0e0f0" font-size="12" font-family="SF Pro" font-weight="600">Raw row (one cell = one bucket)</text>
+                <g transform="translate(20 50)" font-family="SF Mono" font-size="10" fill="#e0e0f0">
+                    <rect x="0" y="0" width="60" height="32" fill="#2a4a7a"/><text x="30" y="19" text-anchor="middle">0.12</text>
+                    <rect x="60" y="0" width="60" height="32" fill="#2a4a7a"/><text x="90" y="19" text-anchor="middle">0.12</text>
+                    <rect x="120" y="0" width="60" height="32" fill="#2a4a7a"/><text x="150" y="19" text-anchor="middle">0.12</text>
+                    <rect x="180" y="0" width="60" height="32" fill="#ff7700"/><text x="210" y="19" text-anchor="middle" fill="#000" font-weight="bold">0.95</text>
+                    <rect x="240" y="0" width="60" height="32" fill="#2a4a7a"/><text x="270" y="19" text-anchor="middle">0.12</text>
+                    <rect x="300" y="0" width="60" height="32" fill="#2a4a7a"/><text x="330" y="19" text-anchor="middle">0.12</text>
+                    <rect x="360" y="0" width="60" height="32" fill="#2a4a7a"/><text x="390" y="19" text-anchor="middle">0.12</text>
+                </g>
+                <text x="440" y="70" fill="#888" font-size="10.5" font-family="SF Pro" font-style="italic">isolated 150 bpm spike in a resting row</text>
+
+                <!-- kernel -->
+                <text x="20" y="105" fill="#e0e0f0" font-size="12" font-family="SF Pro" font-weight="600">Kernel [1, 2, 1] / 4</text>
+                <g transform="translate(160 115)">
+                    <rect x="0" y="0" width="60" height="32" fill="#12121f" stroke="#88bbff"/>
+                    <text x="30" y="20" text-anchor="middle" fill="#88bbff" font-family="SF Mono" font-size="12">1</text>
+                    <rect x="60" y="0" width="60" height="32" fill="#12121f" stroke="#88bbff" stroke-width="2"/>
+                    <text x="90" y="20" text-anchor="middle" fill="#fff" font-family="SF Mono" font-size="12" font-weight="bold">2</text>
+                    <rect x="120" y="0" width="60" height="32" fill="#12121f" stroke="#88bbff"/>
+                    <text x="150" y="20" text-anchor="middle" fill="#88bbff" font-family="SF Mono" font-size="12">1</text>
+                    <text x="198" y="20" fill="#9fb4d0" font-family="SF Mono" font-size="11">÷ 4</text>
+                </g>
+
+                <!-- output row -->
+                <text x="20" y="170" fill="#e0e0f0" font-size="12" font-family="SF Pro" font-weight="600">Smoothed row</text>
+                <g transform="translate(20 180)" font-family="SF Mono" font-size="10" fill="#e0e0f0">
+                    <rect x="0" y="0" width="60" height="15" fill="#2a4a7a"/>
+                    <rect x="60" y="0" width="60" height="15" fill="#2a4a7a"/>
+                    <rect x="120" y="0" width="60" height="15" fill="#336aa7"/>
+                    <rect x="180" y="0" width="60" height="15" fill="#aa6600"/>
+                    <rect x="240" y="0" width="60" height="15" fill="#336aa7"/>
+                    <rect x="300" y="0" width="60" height="15" fill="#2a4a7a"/>
+                    <rect x="360" y="0" width="60" height="15" fill="#2a4a7a"/>
+                </g>
+                <text x="440" y="192" fill="#888" font-size="10.5" font-family="SF Pro" font-style="italic">spike flattened: 0.95 → ~0.54 after one pass, ~0.30 after both</text>
+            </svg>
+            <div class="figcap">The two-pass blur is great for surface flow but halves an isolated spike per pass. Without the next fix, a 150 bpm peak would render cyan-green.</div>
+        </div>
+
+        <h3>The raw / smoothed decoupling</h3>
+        <p>The bug was subtle: at 150 bpm = normalised 0.73, a clean isolated peak gets blurred to ~0.28, which maps to cyan-green in the heart ramp. The user would see an obviously-workout bucket painted as &ldquo;resting&rdquo;. Demo screenshots hid the bug because demo peaks hit 180+ bpm, which still reads red after smoothing.</p>
+
+        <p>Fix &mdash; keep <strong>two parallel height fields</strong>:</p>
+
+        <div class="two-col">
+            <div>
+                <h3>displayHeights (smoothed)</h3>
+                <ul>
+                    <li>Two-pass mask-aware blur</li>
+                    <li>Drives the mesh&rsquo;s Y coordinate</li>
+                    <li>Surface flows between buckets</li>
+                    <li>Lerps toward <code>targetHeights</code> at 0.09/frame (~330 ms half-life)</li>
+                </ul>
+            </div>
+            <div>
+                <h3>displayColorHeights (raw)</h3>
+                <ul>
+                    <li>Pre-smoothing normalised value</li>
+                    <li>Drives per-vertex colour</li>
+                    <li>150 bpm cells always paint orange-red</li>
+                    <li>Lerps toward <code>targetColorHeights</code> in lock-step with the positions</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="fig">
+            <svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Raw vs smoothed heights">
+                <!-- smoothed curve -->
+                <text x="40" y="25" fill="#e0e0f0" font-size="12" font-family="SF Pro" font-weight="600">1. Smoothed heights → mesh Y</text>
+                <g transform="translate(40 40)">
+                    <path d="M 0 110 C 100 108, 160 110, 200 95 S 260 60, 300 65 S 360 100, 420 108 S 540 109, 620 108" stroke="#44aaff" fill="none" stroke-width="2.5"/>
+                    <circle cx="300" cy="65" r="4" fill="#44aaff"/>
+                    <text x="310" y="62" fill="#88bbff" font-size="10" font-family="SF Mono">y ≈ 0.30</text>
+                </g>
+                <!-- raw -->
+                <text x="40" y="150" fill="#e0e0f0" font-size="12" font-family="SF Pro" font-weight="600">2. Raw heights → colour</text>
+                <g transform="translate(40 160)">
+                    <path d="M 0 50 L 200 50 L 200 10 L 300 10 L 300 50 L 620 50" stroke="#ff6a00" fill="none" stroke-width="2.5"/>
+                    <circle cx="250" cy="10" r="4" fill="#ff6a00"/>
+                    <text x="260" y="7" fill="#ff9900" font-size="10" font-family="SF Mono">y = 0.73 → orange-red colour</text>
+                </g>
+                <!-- annotation arrow -->
+                <path d="M 660 90 L 720 90 L 720 185 L 660 185" stroke="#88bbff" fill="none" stroke-width="1"/>
+                <text x="725" y="137" fill="#e0e0f0" font-size="11" font-family="SF Pro">Same</text>
+                <text x="725" y="150" fill="#e0e0f0" font-size="11" font-family="SF Pro">bucket,</text>
+                <text x="725" y="163" fill="#e0e0f0" font-size="11" font-family="SF Pro">two</text>
+                <text x="725" y="176" fill="#e0e0f0" font-size="11" font-family="SF Pro">values</text>
+            </svg>
+            <div class="figcap">The visible surface shows a gentle hump (smoothed), but the colour at the peak is the colour for the raw 150 bpm — orange-red.</div>
+        </div>
+    </div>
+
+    <div class="section" id="modefade">
+        <h2>9 &mdash; Mode crossfade</h2>
+        <p>When the toggle flips, two things happen simultaneously: the target heights get replaced (HR-mode heights lerp toward step-mode heights, both in [0,&nbsp;1] against their own scales) and the renderer captures <code>previousMode = activeMode</code>, sets <code>activeMode = newMode</code>, and resets <code>modeTransition = 0</code>. A per-frame tick advances <code>modeTransition</code> linearly toward 1 over 400 ms. Per-vertex colour becomes:</p>
+
+        <pre>func vertexColor(_ t: Float) -&gt; SIMD4&lt;Float&gt; {
+    let active = DisplayMode.color(t, mode: activeMode)
+    guard let prev = previousMode, modeTransition &lt; 1 else { return active }
+    let before = DisplayMode.color(t, mode: prev)
+    return before * (1 - modeTransition) + active * modeTransition
+}</pre>
+
+        <div class="fig">
+            <svg viewBox="0 0 800 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mode crossfade timeline">
+                <text x="20" y="25" fill="#e0e0f0" font-size="13" font-family="SF Pro" font-weight="600">Colour at an isolated 150 bpm bucket (height 0.73) during a heart → steps flip</text>
+
+                <!-- Timeline -->
+                <g transform="translate(40 55)">
+                    <line x1="0" y1="50" x2="720" y2="50" stroke="#2a2a4a"/>
+                    <g font-family="SF Mono" font-size="10" fill="#888">
+                        <text x="0" y="72">t = 0 ms</text>
+                        <text x="240" y="72">t = 133 ms</text>
+                        <text x="480" y="72">t = 266 ms</text>
+                        <text x="720" y="72" text-anchor="end">t = 400 ms</text>
+                    </g>
+                    <!-- colour swatches -->
+                    <rect x="0" y="10" width="80" height="40" fill="#ff6a00" rx="4"/>
+                    <text x="40" y="102" text-anchor="middle" fill="#ccc" font-size="9.5" font-family="SF Mono">heart</text>
+                    <text x="40" y="114" text-anchor="middle" fill="#ccc" font-size="9.5" font-family="SF Mono">@0.73</text>
+                    <rect x="180" y="10" width="80" height="40" fill="#c48440" rx="4"/>
+                    <rect x="360" y="10" width="80" height="40" fill="#9e9a40" rx="4"/>
+                    <rect x="540" y="10" width="80" height="40" fill="#a5b040" rx="4"/>
+                    <rect x="640" y="10" width="80" height="40" fill="#a8bf2a" rx="4"/>
+                    <text x="680" y="102" text-anchor="middle" fill="#ccc" font-size="9.5" font-family="SF Mono">steps</text>
+                    <text x="680" y="114" text-anchor="middle" fill="#ccc" font-size="9.5" font-family="SF Mono">@0.73</text>
+                </g>
+            </svg>
+            <div class="figcap">The same vertex (height 0.73) is recoloured over 400 ms. Heights morph on their own 0.09/frame exponential lerp; together the two read as one continuous transition.</div>
+        </div>
+    </div>
+
+    <div class="section" id="connectors">
+        <h2>10 &mdash; Peak-to-surface spline connectors</h2>
+        <p>Each top-3 peak card in the activity overlay is linked by a thin spline to its exact (day, hour, value) point on the 3D surface. Subjective &mdash; they make it easy to connect &ldquo;the 182 bpm card&rdquo; to a specific mountain ridge, but some users find them noisy; the persisted <code>showConnectors</code> toggle in the header flips them on/off.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Peak connector mechanics">
+                <!-- SwiftUI overlay card -->
+                <g transform="translate(600 20)">
+                    <rect x="0" y="0" width="260" height="180" rx="12" fill="#000" opacity="0.5"/>
+                    <rect x="0" y="0" width="260" height="180" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+                    <text x="14" y="24" fill="#999" font-size="10" font-family="SF Pro" font-weight="600">PEAK MOMENTS</text>
+                    <!-- row 1 -->
+                    <circle cx="30" cy="60" r="11" fill="#ff5577"/>
+                    <text x="30" y="64" text-anchor="middle" fill="#fff" font-family="SF Pro" font-size="11" font-weight="bold">♥</text>
+                    <text x="48" y="58" fill="#eee" font-size="14" font-family="SF Pro" font-weight="bold">182</text>
+                    <text x="80" y="58" fill="#999" font-size="10" font-family="SF Pro">bpm</text>
+                    <text x="48" y="72" fill="#bbb" font-size="10" font-family="SF Pro">HIIT · 6 · 7am</text>
+                    <!-- row 2 -->
+                    <circle cx="30" cy="110" r="11" fill="#ff5577"/>
+                    <text x="30" y="114" text-anchor="middle" fill="#fff" font-family="SF Pro" font-size="11" font-weight="bold">♥</text>
+                    <text x="48" y="108" fill="#eee" font-size="14" font-family="SF Pro" font-weight="bold">181</text>
+                    <text x="80" y="108" fill="#999" font-size="10" font-family="SF Pro">bpm</text>
+                    <!-- row 3 -->
+                    <circle cx="30" cy="160" r="11" fill="#ff5577"/>
+                    <text x="30" y="164" text-anchor="middle" fill="#fff" font-family="SF Pro" font-size="11" font-weight="bold">♥</text>
+                    <text x="48" y="158" fill="#eee" font-size="14" font-family="SF Pro" font-weight="bold">181</text>
+                    <text x="80" y="158" fill="#999" font-size="10" font-family="SF Pro">bpm</text>
+                </g>
+
+                <!-- surface peaks -->
+                <g transform="translate(0 200)">
+                    <path d="M 0 100 L 80 100 L 100 60 L 130 50 L 160 85 L 220 97 L 260 60 L 280 75 L 330 95 L 410 99 L 450 85 L 480 65 L 530 90 L 590 99 L 620 99 L 640 70 L 680 95 L 720 99 L 900 100"
+                          stroke="#66bbff" fill="none" stroke-width="1.3" opacity="0.5"/>
+                    <path d="M 40 130 C 80 130, 130 100, 160 120 S 230 145, 260 140 S 340 130, 380 148" stroke="#44aaff" fill="none" stroke-width="1"/>
+                    <!-- colored peaks -->
+                    <g>
+                        <circle cx="130" cy="50" r="3" fill="#ff4400"/>
+                        <circle cx="260" cy="60" r="3" fill="#ff6600"/>
+                        <circle cx="480" cy="65" r="3" fill="#ff6600"/>
+                    </g>
+                </g>
+
+                <!-- splines from card to surface -->
+                <g stroke-width="0.8" fill="none" opacity="0.65">
+                    <path d="M 630 80 C 530 80, 300 200, 130 250" stroke="#ff9966"/>
+                    <path d="M 630 130 C 500 130, 330 200, 260 260" stroke="#ff9966"/>
+                    <path d="M 630 180 C 540 200, 520 240, 480 265" stroke="#ff9966"/>
+                </g>
+                <!-- dots on ends -->
+                <circle cx="130" cy="250" r="2.5" fill="#ff9966"/>
+                <circle cx="260" cy="260" r="2.5" fill="#ff9966"/>
+                <circle cx="480" cy="265" r="2.5" fill="#ff9966"/>
+
+                <!-- annotations -->
+                <text x="630" y="15" fill="#eee" font-size="11" font-family="SF Pro" font-weight="600">PeakAnchorsKey (by rank)</text>
+                <text x="625" y="210" fill="#9fb4d0" font-size="10" font-family="SF Mono">rank 0 start</text>
+                <text x="625" y="238" fill="#9fb4d0" font-size="10" font-family="SF Mono">rank 1 start</text>
+                <text x="625" y="278" fill="#9fb4d0" font-size="10" font-family="SF Mono">rank 2 start</text>
+
+                <text x="20" y="345" fill="#9fb4d0" font-size="11" font-family="SF Mono">end points: renderer.project(world, viewSize) via surfaceTargetYAt(day, bucket)</text>
+            </svg>
+            <div class="figcap">The icon column is on the left so the spline emerges from the icon itself. Anchors are reported by rank, not dayOfMonth, so the start points stay stable across month/mode changes.</div>
+        </div>
+
+        <h3>Landing on the peak (not the base)</h3>
+        <p>First attempt read <code>surfaceYAt</code> (the currently-lerping display height). That works if the new rank-0 peak was also a peak in the old mode, but fails if it wasn&rsquo;t: the display height is still near zero for ~1 s while the mesh morphs upward, so the spline tip ends in empty space near the base.</p>
+        <p>Fix: use <code>surfaceTargetYAt</code> (the FINAL smoothed height that <code>displayHeights</code> is lerping toward). The spline tip lands on the peak-to-be from frame one; the surface rises to meet it as the morph completes.</p>
+
+        <h3>Animated tip glide on mode / month change</h3>
+        <p>The splines are custom SwiftUI <code>Shape</code>s (<code>PeakConnectorShape</code> for the curve, <code>PeakEndDotShape</code> for the tip). Their <code>animatableData</code> is <code>AnimatablePair(day, hour)</code>:</p>
+
+        <pre>struct PeakConnectorShape: Shape {
+    var day: Double       // animatable
+    var hour: Double      // animatable
+    let anchor: CGPoint
+    ...
+    var animatableData: AnimatablePair&lt;Double, Double&gt; {
+        get { AnimatablePair(day, hour) }
+        set { day = newValue.first; hour = newValue.second }
+    }
+
+    func path(in rect: CGRect) -&gt; Path {
+        // Bilinearly sample the surface TARGET height at (day, hour),
+        // project to screen, build cubic bezier anchor → target.
+    }
+}</pre>
+
+        <p>When peaks change identity (rank&nbsp;0 goes from day&nbsp;7 to day&nbsp;14), SwiftUI interpolates <code>(day, hour)</code> continuously over <code>easeOut(0.28 s)</code> and each intermediate <code>path(in:)</code> call bilinearly samples the renderer&rsquo;s height field at the fractional cell. The tip glides smoothly across the mesh rather than teleporting.</p>
+    </div>
+
+    <div class="section" id="renderloop">
+        <h2>11 &mdash; Render loop, per frame</h2>
+        <div class="mermaid">
+            graph TD
+                A[CADisplayLink<br/>60 fps] --> B[draw in: MTKView]
+                B --> C[Lerp displayHeights → targetHeights<br/>Lerp displayColorHeights → targetColorHeights<br/>Tick modeTransition toward 1]
+                C --> D[buildVertices<br/>2 triangles per cell<br/>Y = displayHeights × heightScale<br/>colour = vertexColor raw → ramp blend<br/>+ axis lines + ticks]
+                D --> E[copy into MTLBuffer<br/>pre-allocated 200k slots]
+                E --> F[update MVP uniform<br/>static — no orbit]
+                F --> G[encoder.drawPrimitives<br/>single draw call]
+                G --> H[present drawable]
+        </div>
+        <p>One draw call per frame. The vertex buffer is pre-allocated (200k vertex slots) and reused; the uniform buffer is a single 80-byte struct. There is no per-frame allocation in the hot path. SwiftUI overlays draw in a separate compositing pass on top of the Metal layer &mdash; the spline connectors and axis labels re-project on every layout pass, cheap because the MVP is static.</p>
+    </div>
+
+    <div class="section" id="health">
+        <h2>12 &mdash; Health tab &amp; cardiovascular scoring</h2>
+        <p>A second pane layered on top of the same data. Where the Map tab presents the raw history as a 3D landscape, the Health tab turns that landscape into a single monthly summary number: a 0&ndash;100 cardiovascular <em>Heart Score</em> based on the user&rsquo;s resting heart rate and daily step average. The composite is deliberately coarse for now (two components, 50/50 weighted) so users can see the shape of the score before we add more dimensions.</p>
+
+        <h3>Pipeline</h3>
+        <div class="fig">
+            <svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Health score pipeline">
+                <!-- grid sources -->
+                <rect x="40" y="40" width="180" height="60" rx="10" fill="#1a1027" stroke="#ff3355"/>
+                <text x="130" y="68" text-anchor="middle" fill="#ffbbcc" font-size="13">HeartRateGrid</text>
+                <text x="130" y="86" text-anchor="middle" fill="#ffbbcc" font-family="SF Mono" font-size="10">month N · 31×48</text>
+
+                <rect x="40" y="120" width="180" height="60" rx="10" fill="#0e1f10" stroke="#3cbf4a"/>
+                <text x="130" y="148" text-anchor="middle" fill="#b8e7b0" font-size="13">StepGrid</text>
+                <text x="130" y="166" text-anchor="middle" fill="#b8e7b0" font-family="SF Mono" font-size="10">month N · 31×48</text>
+
+                <rect x="40" y="200" width="180" height="60" rx="10" fill="#1a1a3e" stroke="#88bbff"/>
+                <text x="130" y="228" text-anchor="middle" fill="#ccddff" font-size="13">DOB</text>
+                <text x="130" y="246" text-anchor="middle" fill="#ccddff" font-family="SF Mono" font-size="10">@AppStorage ISO</text>
+
+                <!-- arrows into analyzer -->
+                <path d="M 220 70 L 318 145" stroke="#88bbff" stroke-width="1.5" fill="none" marker-end="url(#hm)"/>
+                <path d="M 220 150 L 320 155" stroke="#88bbff" stroke-width="1.5" fill="none" marker-end="url(#hm)"/>
+                <path d="M 220 230 L 318 165" stroke="#88bbff" stroke-width="1.5" fill="none" marker-end="url(#hm)"/>
+
+                <!-- analyzer -->
+                <rect x="320" y="90" width="320" height="140" rx="12" fill="#12121f" stroke="#ff5577" stroke-width="1.5"/>
+                <text x="480" y="115" text-anchor="middle" fill="#e0e0f0" font-size="14" font-weight="bold">HealthAnalyzer.analyze</text>
+                <g font-family="SF Mono" font-size="10.5" fill="#aaddff">
+                    <text x="336" y="140">restingHeartRate(grid) — daily-min-bucket avg</text>
+                    <text x="336" y="158">averageDailySteps(grid) — populated-days mean</text>
+                    <text x="336" y="176">age at (monthAnchor + 14 days)</text>
+                    <text x="336" y="196">restingHeartRateScore(rhr, age)  → 0–100</text>
+                    <text x="336" y="214">stepsScore(avg)                  → 0–100</text>
+                </g>
+
+                <!-- arrow to composite -->
+                <path d="M 640 160 L 738 160" stroke="#88bbff" stroke-width="1.5" fill="none" marker-end="url(#hm)"/>
+                <text x="689" y="150" text-anchor="middle" fill="#9fb4d0" font-size="10.5" font-family="SF Mono">0.5·RHR + 0.5·steps</text>
+
+                <!-- composite + gauge -->
+                <rect x="740" y="120" width="180" height="80" rx="12" fill="#0d1a10" stroke="#44cc66"/>
+                <text x="830" y="150" text-anchor="middle" fill="#b8e7b0" font-size="14" font-weight="bold">MonthHealthScore</text>
+                <text x="830" y="170" text-anchor="middle" fill="#b8e7b0" font-family="SF Mono" font-size="10">composite 0–100</text>
+                <text x="830" y="186" text-anchor="middle" fill="#b8e7b0" font-family="SF Mono" font-size="10">+ RHR, steps, age</text>
+
+                <defs>
+                    <marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                        <polygon points="0 0, 10 5, 0 10" fill="#88bbff"/>
+                    </marker>
+                </defs>
+            </svg>
+            <div class="figcap">Pure-function pipeline. Recomputed on every month-slider tick from the already-cached grids &mdash; no separate cache layer needed.</div>
+        </div>
+
+        <h3>Why only two components, why these?</h3>
+        <p>AHA&rsquo;s <strong>Life&rsquo;s Essential 8</strong> (2022) is the canonical cardiovascular-health construct: diet, physical activity, nicotine, sleep, BMI, blood lipids, blood glucose, blood pressure. We can meaningfully measure <em>one</em> of those from HealthKit heart-rate + step data alone: physical activity. Sleep is in HealthKit but the app doesn&rsquo;t currently hold that permission. The current three components:</p>
+
+        <ul>
+            <li><strong>Resting heart rate</strong> (30% of composite) as a cardiovascular-fitness proxy (not an LE8 component, but a strong and independent mortality predictor &mdash; see Paris/Whitehall/Framingham 2024).</li>
+            <li><strong>Daily steps</strong> (30%) as a daily-consistency signal, anchored to the Lee 2019 Lancet meta-analysis and Mass General Brigham 2024.</li>
+            <li><strong>Active minutes</strong> (40%) as the AHA Life&rsquo;s Essential 8 physical-activity component. Counts 30-min HR buckets in moderate + vigorous zones (Tanaka max-HR), scored against the 150 min/week AHA/WHO target.</li>
+        </ul>
+
+        <h3>Resting HR score</h3>
+        <p>Piecewise-linear against bands anchored to the Health eHeart study (UCSF) age norms: 95<sup>th</sup> percentile RHR is &le;110&nbsp;bpm at age 18&ndash;45, &le;100 at 45&ndash;60, &le;95 at &ge;60. The mapping reflects those real-world percentiles:</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RHR score mapping">
+                <!-- axes -->
+                <line x1="60" y1="180" x2="780" y2="180" stroke="#4a4a7a"/>
+                <line x1="60" y1="30" x2="60" y2="180" stroke="#4a4a7a"/>
+                <g font-family="SF Mono" font-size="10" fill="#9fb4d0">
+                    <text x="60" y="200" text-anchor="middle">50</text>
+                    <text x="172" y="200" text-anchor="middle">60</text>
+                    <text x="284" y="200" text-anchor="middle">70</text>
+                    <text x="396" y="200" text-anchor="middle">80</text>
+                    <text x="508" y="200" text-anchor="middle">90</text>
+                    <text x="620" y="200" text-anchor="middle">100</text>
+                    <text x="732" y="200" text-anchor="middle">110</text>
+                    <text x="420" y="215" text-anchor="middle" fill="#c0c0d0" font-family="SF Pro">Resting HR (bpm)</text>
+                </g>
+                <g font-family="SF Mono" font-size="10" fill="#9fb4d0">
+                    <text x="50" y="184" text-anchor="end">0</text>
+                    <text x="50" y="109" text-anchor="end">50</text>
+                    <text x="50" y="34" text-anchor="end">100</text>
+                    <text x="20" y="110" text-anchor="start" transform="rotate(-90, 20, 110)" fill="#c0c0d0" font-family="SF Pro">Score</text>
+                </g>
+
+                <!-- curve: (50, 100), (60, 100), (75, 70), (85, 30), (95, 0), (110, 0) -->
+                <!-- x maps: 50→60, 60→172, 75→340, 85→452, 95→564, 110→732 -->
+                <!-- y maps: score 0→180, 100→30. so y = 180 - score*1.5 -->
+                <polyline points="60,30 172,30 340,75 452,135 564,180 780,180"
+                          stroke="#44cc66" stroke-width="2.5" fill="none"/>
+
+                <!-- band shading -->
+                <g opacity="0.15">
+                    <rect x="60" y="30" width="112" height="150" fill="#3cbf4a"/>
+                    <rect x="172" y="30" width="168" height="150" fill="#c7ee12"/>
+                    <rect x="340" y="75" width="112" height="105" fill="#ffb505"/>
+                    <rect x="452" y="135" width="112" height="45" fill="#ff4400"/>
+                    <rect x="564" y="180" width="216" height="0" fill="#ff0000"/>
+                </g>
+
+                <!-- breakpoint markers -->
+                <g fill="#e0e0f0">
+                    <circle cx="172" cy="30" r="3"/>
+                    <circle cx="340" cy="75" r="3"/>
+                    <circle cx="452" cy="135" r="3"/>
+                    <circle cx="564" cy="180" r="3"/>
+                </g>
+                <g font-family="SF Mono" font-size="9.5" fill="#e0e0f0">
+                    <text x="172" y="22" text-anchor="middle">(60, 100)</text>
+                    <text x="340" y="66" text-anchor="middle">(75, 70)</text>
+                    <text x="452" y="126" text-anchor="middle">(85, 30)</text>
+                    <text x="564" y="171" text-anchor="middle">(95, 0)</text>
+                </g>
+            </svg>
+            <div class="figcap">Anchored to published age norms. ±2 bpm age shift (more lenient under 40, stricter over 60) adjusts where your RHR lands on the curve.</div>
+        </div>
+
+        <h3>Step score</h3>
+        <p>Anchored to the Lee&nbsp;2019 plateau (~7,500 steps/day) and the Mass&nbsp;General&nbsp;2024 floor (4,000 steps/day below which benefits drop off sharply). Above 7,500 the mortality meta-analysis is flat, so the score caps &mdash; pushing to 10,000+ earns no extra points.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Step score mapping">
+                <line x1="60" y1="180" x2="780" y2="180" stroke="#4a4a7a"/>
+                <line x1="60" y1="30" x2="60" y2="180" stroke="#4a4a7a"/>
+                <g font-family="SF Mono" font-size="10" fill="#9fb4d0">
+                    <text x="60" y="200" text-anchor="middle">0</text>
+                    <text x="204" y="200" text-anchor="middle">2000</text>
+                    <text x="348" y="200" text-anchor="middle">4000</text>
+                    <text x="492" y="200" text-anchor="middle">6000</text>
+                    <text x="600" y="200" text-anchor="middle">7500</text>
+                    <text x="780" y="200" text-anchor="middle">10000+</text>
+                    <text x="420" y="215" text-anchor="middle" fill="#c0c0d0" font-family="SF Pro">Daily step average</text>
+                </g>
+                <g font-family="SF Mono" font-size="10" fill="#9fb4d0">
+                    <text x="50" y="184" text-anchor="end">0</text>
+                    <text x="50" y="109" text-anchor="end">50</text>
+                    <text x="50" y="34" text-anchor="end">100</text>
+                </g>
+
+                <!-- curve: (0, 0), (2000, 10), (4000, 40), (7500, 100), (10000, 100) -->
+                <!-- x: 0→60, 2000→204, 4000→348, 7500→600, 10000→780 -->
+                <!-- y: 0→180, 10→165, 40→120, 100→30 -->
+                <polyline points="60,180 204,165 348,120 600,30 780,30"
+                          stroke="#3cbf4a" stroke-width="2.5" fill="none"/>
+
+                <!-- band shading by score -->
+                <g opacity="0.15">
+                    <rect x="60" y="30" width="744" height="150" fill="transparent"/>
+                </g>
+
+                <g fill="#e0e0f0">
+                    <circle cx="204" cy="165" r="3"/>
+                    <circle cx="348" cy="120" r="3"/>
+                    <circle cx="600" cy="30" r="3"/>
+                </g>
+                <g font-family="SF Mono" font-size="9.5" fill="#e0e0f0">
+                    <text x="204" y="157" text-anchor="middle">(2k, 10)</text>
+                    <text x="348" y="112" text-anchor="middle">(4k, 40) — "mortality floor"</text>
+                    <text x="600" y="22" text-anchor="middle">(7.5k, 100) — "plateau"</text>
+                </g>
+            </svg>
+            <div class="figcap">Steeper 4k→7.5k segment reflects where the Lee meta-analysis shows the largest marginal benefit. Above 7.5k the curve is flat because the evidence is flat.</div>
+        </div>
+
+        <h3>Active-minutes score (v3 — the third component)</h3>
+        <p>Added in the v3 pass to make the score reflect the AHA's own physical-activity construct (the Life&rsquo;s Essential 8 PA component). Uses the <strong>Tanaka</strong> age-predicted max-HR formula, <code>208 − 0.7 × age</code> (mean absolute error ~7 bpm; superior to <code>220 − age</code> across most of the adult range). Heart-rate zones:</p>
+        <ul>
+            <li><strong>Moderate</strong> = 50–70% of max HR</li>
+            <li><strong>Vigorous</strong> = 70–85% of max HR (anything above counts as vigorous too — &ldquo;peak&rdquo; is rolled in because it counts the same toward the physical-activity guideline)</li>
+        </ul>
+        <p>For each month we count every 30-min bucket whose average BPM sits in each zone, sum across the month, convert to a per-week average (dividing by <code>daysInMonth / 7</code> so February and August are comparable), and combine via the AHA&rsquo;s equivalence <code>weekly = moderate + 2 × vigorous</code> (75 vigorous min &equiv; 150 moderate min). The score is linear against the 150 min/week target and caps there:</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Active minutes score mapping">
+                <line x1="60" y1="180" x2="780" y2="180" stroke="#4a4a7a"/>
+                <line x1="60" y1="30" x2="60" y2="180" stroke="#4a4a7a"/>
+                <g font-family="SF Mono" font-size="10" fill="#9fb4d0">
+                    <text x="60" y="200" text-anchor="middle">0</text>
+                    <text x="300" y="200" text-anchor="middle">75</text>
+                    <text x="540" y="200" text-anchor="middle">150</text>
+                    <text x="780" y="200" text-anchor="middle">300+</text>
+                    <text x="420" y="215" text-anchor="middle" fill="#c0c0d0" font-family="SF Pro">Weekly-equivalent active minutes</text>
+                </g>
+                <g font-family="SF Mono" font-size="10" fill="#9fb4d0">
+                    <text x="50" y="184" text-anchor="end">0</text>
+                    <text x="50" y="109" text-anchor="end">50</text>
+                    <text x="50" y="34" text-anchor="end">100</text>
+                </g>
+
+                <!-- curve: linear 0→150 maps to 0→100, then cap -->
+                <!-- x: 0→60, 75→300, 150→540, 300→780 -->
+                <!-- y: 0→180, 50→109, 100→30 -->
+                <polyline points="60,180 300,109 540,30 780,30"
+                          stroke="#ffb505" stroke-width="2.5" fill="none"/>
+
+                <!-- breakpoint markers -->
+                <g fill="#e0e0f0">
+                    <circle cx="300" cy="109" r="3"/>
+                    <circle cx="540" cy="30" r="3"/>
+                </g>
+                <g font-family="SF Mono" font-size="9.5" fill="#e0e0f0">
+                    <text x="300" y="100" text-anchor="middle">(75, 50)</text>
+                    <text x="540" y="22" text-anchor="middle">(150, 100) — "AHA target"</text>
+                </g>
+            </svg>
+            <div class="figcap">Linear to the 150 min/week AHA target, then flat. Matches how the guideline itself is worded — meet the target or don't.</div>
+        </div>
+
+        <h3>Cardiovascular efficiency detail (tap-to-expand)</h3>
+        <p>The Active Minutes card in the Health tab is tappable &mdash; tapping it replaces the three-card row with an in-place scatter view (<code>HREfficiencyScatter</code>) that draws every active 30-min bucket from the current month. X is steps in the bucket, Y is BPM in the same bucket, dots are coloured by BPM through the heart ramp, and a dashed least-squares best-fit line cuts through the cloud.</p>
+
+        <p>The headline number is the line&rsquo;s slope expressed as &ldquo;BPM per 1,000 steps&rdquo;. Interpretation: how much does your heart rate rise for each extra 1,000 steps taken in a 30-min window? Lower = fitter, because a stronger heart pumps more blood per beat (higher stroke volume) and doesn&rsquo;t need to beat as fast for the same work. Scroll the month slider and watch the number trend &mdash; a sustained decline is exactly what training produces.</p>
+
+        <div class="fig">
+            <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Efficiency scatter anatomy">
+                <defs>
+                    <linearGradient id="bpm-hot" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0" stop-color="#ff2200"/>
+                        <stop offset="0.25" stop-color="#ff8520"/>
+                        <stop offset="0.50" stop-color="#ffd820"/>
+                        <stop offset="0.75" stop-color="#58d858"/>
+                        <stop offset="1" stop-color="#2a8cff"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- card background -->
+                <rect x="20" y="20" width="660" height="280" rx="14" fill="#0d0d1a" stroke="#1e1e3a"/>
+
+                <!-- title -->
+                <text x="40" y="50" fill="#9999bb" font-family="SF Pro" font-size="10" letter-spacing="1">CARDIOVASCULAR EFFICIENCY</text>
+
+                <!-- slope readout -->
+                <text x="40" y="76" fill="#ffffff" font-family="SF Pro" font-size="22" font-weight="bold">18</text>
+                <text x="70" y="76" fill="#9999bb" font-family="SF Pro" font-size="11">bpm / 1k steps</text>
+
+                <!-- close button -->
+                <circle cx="650" cy="50" r="13" fill="#1f1f35" stroke="#303050"/>
+                <path d="M 645 45 L 655 55 M 655 45 L 645 55" stroke="#bbbbdd" stroke-width="1.3" stroke-linecap="round"/>
+
+                <!-- plot axes -->
+                <!-- plot area: x from 90 to 640, y from 110 to 230 -->
+                <line x1="90" y1="110" x2="90" y2="230" stroke="#3a3a5a" stroke-width="0.75"/>
+                <line x1="90" y1="230" x2="640" y2="230" stroke="#3a3a5a" stroke-width="0.75"/>
+
+                <!-- gridlines -->
+                <g stroke="#2a2a4a" stroke-width="0.4">
+                    <line x1="90" y1="140" x2="640" y2="140"/>
+                    <line x1="90" y1="170" x2="640" y2="170"/>
+                    <line x1="90" y1="200" x2="640" y2="200"/>
+                    <line x1="227" y1="110" x2="227" y2="230"/>
+                    <line x1="365" y1="110" x2="365" y2="230"/>
+                    <line x1="502" y1="110" x2="502" y2="230"/>
+                </g>
+
+                <!-- Y axis ticks -->
+                <g font-family="SF Mono" font-size="9" fill="#9fb4d0">
+                    <text x="84" y="113" text-anchor="end">170</text>
+                    <text x="84" y="173" text-anchor="end">115</text>
+                    <text x="84" y="233" text-anchor="end">60</text>
+                </g>
+                <!-- X axis ticks -->
+                <g font-family="SF Mono" font-size="9" fill="#9fb4d0">
+                    <text x="90" y="244" text-anchor="middle">0</text>
+                    <text x="365" y="244" text-anchor="middle">2.0k</text>
+                    <text x="640" y="244" text-anchor="middle">4.0k</text>
+                </g>
+
+                <!-- scatter dots -->
+                <g opacity="0.85">
+                    <!-- blue cluster (resting / walking, ~70 bpm, 100-600 steps) -->
+                    <circle cx="105" cy="223" r="2.5" fill="#2a8cff"/>
+                    <circle cx="115" cy="220" r="2.5" fill="#2a8cff"/>
+                    <circle cx="125" cy="218" r="2.5" fill="#3a9cff"/>
+                    <circle cx="140" cy="217" r="2.5" fill="#4a9cff"/>
+                    <circle cx="150" cy="215" r="2.5" fill="#4a9cff"/>
+                    <circle cx="160" cy="213" r="2.5" fill="#58aaff"/>
+                    <circle cx="180" cy="210" r="2.5" fill="#58aaff"/>
+                    <circle cx="195" cy="208" r="2.5" fill="#68b6ff"/>
+                    <!-- green cluster (moderate walking ~100 bpm, 1000-2000 steps) -->
+                    <circle cx="227" cy="195" r="2.5" fill="#58d858"/>
+                    <circle cx="240" cy="192" r="2.5" fill="#58d858"/>
+                    <circle cx="260" cy="188" r="2.5" fill="#58d858"/>
+                    <circle cx="285" cy="185" r="2.5" fill="#8ae258"/>
+                    <circle cx="310" cy="180" r="2.5" fill="#aae258"/>
+                    <circle cx="335" cy="175" r="2.5" fill="#cce858"/>
+                    <circle cx="360" cy="170" r="2.5" fill="#e8ea40"/>
+                    <!-- yellow / orange mid-range -->
+                    <circle cx="400" cy="158" r="2.5" fill="#ffd820"/>
+                    <circle cx="430" cy="152" r="2.5" fill="#ffb820"/>
+                    <circle cx="460" cy="145" r="2.5" fill="#ff9820"/>
+                    <circle cx="490" cy="140" r="2.5" fill="#ff7820"/>
+                    <!-- red cluster (vigorous, high HR, high step rate) -->
+                    <circle cx="520" cy="130" r="2.5" fill="#ff4400"/>
+                    <circle cx="550" cy="125" r="2.5" fill="#ff3300"/>
+                    <circle cx="575" cy="120" r="2.5" fill="#ff2200"/>
+                    <circle cx="600" cy="118" r="2.5" fill="#ff2200"/>
+                    <circle cx="620" cy="115" r="2.5" fill="#ff1100"/>
+                </g>
+
+                <!-- best-fit line (slope ~0.018) -->
+                <line x1="90" y1="218" x2="640" y2="110" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+                <!-- callout labels -->
+                <g font-family="SF Pro" font-size="10" fill="#c0c0d0">
+                    <text x="140" y="280">Resting / walking</text>
+                    <text x="140" y="294" fill="#8888aa" font-size="9">buckets cluster bottom-left</text>
+                    <path d="M 160 270 Q 130 240 130 224" stroke="#88bbff" fill="none" stroke-dasharray="2 2" stroke-width="0.8"/>
+
+                    <text x="470" y="280">Workout spikes top-right</text>
+                    <text x="470" y="294" fill="#8888aa" font-size="9">(high HR + high step rate)</text>
+                    <path d="M 525 275 Q 575 250 575 130" stroke="#ff9966" fill="none" stroke-dasharray="2 2" stroke-width="0.8"/>
+                </g>
+            </svg>
+            <div class="figcap">Each dot is a 30-min window where the user was moving. The slope of the best-fit line (dashed) is the &ldquo;cost&rdquo; of exertion in BPM per 1,000 steps &mdash; a direct fitness proxy that trends downward as the heart gets stronger.</div>
+        </div>
+
+        <h3>Efficiency: what&rsquo;s actually computed</h3>
+        <ol>
+            <li><code>efficiencyPoints(heartGrid, stepGrid)</code> walks every bucket and emits a sample <code>(steps, bpm)</code> where both streams have data AND <code>steps &ge; 100</code> in that 30-min window. The threshold excludes sedentary buckets that would dominate the cloud and drag the fit line misleadingly.</li>
+            <li>If either grid is absent or the two have mismatched shapes (different bucketsPerDay or daysInMonth) we return an empty array rather than trying to correlate incompatible data.</li>
+            <li><code>linearRegression(points)</code> computes least-squares. Returns nil when fewer than 3 points, or when the data is degenerate (all X identical &rarr; vertical line, no slope).</li>
+            <li>The displayed number is <code>slope &times; 1000</code>, rounded, with &ldquo;bpm / 1k steps&rdquo; as the caption.</li>
+        </ol>
+
+        <h3>The composite and its fallback</h3>
+        <p>Weighted composite &mdash; <strong>30% RHR · 30% steps · 40% active minutes</strong>. Active minutes gets the largest share because it&rsquo;s the AHA&rsquo;s canonical physical-activity component; RHR and steps are supporting signals (one fitness proxy, one daily-consistency measure). <strong>If a month has no usable HR data</strong> (the Apple Watch was in a drawer, or the month predates when the user started tracking), both the RHR and active-minutes components collapse to zero, so the composite downgrades to the steps score alone. Without this, an absent-HR month would drag to ~a quarter of its true value and look like a crisis when nothing bad actually happened.</p>
+
+        <h3>Gauge</h3>
+        <p>The <code>HealthGauge</code> visualises the composite as a circular arc. Two layers:</p>
+        <ul>
+            <li><strong>Rail</strong> &mdash; the full 0&nbsp;&rarr;&nbsp;100 gradient (red through teal), at low opacity. Always visible, so the spectrum IS the scale.</li>
+            <li><strong>Foreground arc</strong> &mdash; a <em>solid</em> colour picked from the current score&rsquo;s band (red for &ldquo;needs attention&rdquo;, orange, yellow, green, teal for &ldquo;excellent&rdquo;). Arc length = score / 100; its colour answers &ldquo;what kind of score is this?&rdquo; directly.</li>
+        </ul>
+
+        <div class="fig">
+            <svg viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gauge anatomy">
+                <!-- centre reference -->
+                <g transform="translate(340 180)">
+                    <!-- rail gradient -->
+                    <defs>
+                        <linearGradient id="gauge-rail" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stop-color="#ff4040"/>
+                            <stop offset="0.25" stop-color="#ff8520"/>
+                            <stop offset="0.50" stop-color="#ffd820"/>
+                            <stop offset="0.75" stop-color="#58d858"/>
+                            <stop offset="1" stop-color="#28cc90"/>
+                        </linearGradient>
+                        <clipPath id="arc-clip"><path d="M -130 75 A 150 150 0 1 1 130 75" stroke="none"/></clipPath>
+                    </defs>
+                    <!-- rail -->
+                    <path d="M -130 75 A 150 150 0 1 1 130 75" stroke="url(#gauge-rail)" stroke-width="16" stroke-linecap="round" fill="none" opacity="0.25"/>
+                    <!-- foreground arc: solid green for 87 / "Good" -->
+                    <path d="M -130 75 A 150 150 0 1 1 110 100" stroke="#3fcc70" stroke-width="16" stroke-linecap="round" fill="none"/>
+                    <!-- tip labels -->
+                    <text x="-130" y="100" text-anchor="middle" fill="#e0e0f0" font-family="SF Pro" font-size="13" font-weight="bold">0</text>
+                    <text x="130" y="100" text-anchor="middle" fill="#e0e0f0" font-family="SF Pro" font-size="13" font-weight="bold">100</text>
+                    <!-- centre number -->
+                    <text x="0" y="0" text-anchor="middle" fill="#ffffff" font-family="SF Pro" font-size="72" font-weight="bold">87</text>
+                    <text x="0" y="28" text-anchor="middle" fill="#9fb4d0" font-family="SF Pro" font-size="12" font-weight="semibold" letter-spacing="2">HEART SCORE</text>
+                    <text x="0" y="54" text-anchor="middle" fill="#3fcc70" font-family="SF Pro" font-size="16" font-weight="semibold">Good</text>
+                </g>
+
+                <!-- callouts -->
+                <g font-family="SF Pro" font-size="11.5" fill="#c0c0d0">
+                    <text x="30" y="40">Rail: full 0→100 spectrum at 18% opacity —</text>
+                    <text x="30" y="56">the gradient IS the scale</text>
+                    <path d="M 200 70 Q 170 110 150 155" stroke="#88bbff" fill="none" stroke-width="1" stroke-dasharray="3 3"/>
+
+                    <text x="430" y="40">Foreground arc: solid band colour</text>
+                    <text x="430" y="56">(red/orange/yellow/green/teal)</text>
+                    <path d="M 500 70 Q 510 120 480 155" stroke="#88bbff" fill="none" stroke-width="1" stroke-dasharray="3 3"/>
+
+                    <text x="40" y="320">&ldquo;0&rdquo; and &ldquo;100&rdquo; tip labels</text>
+                    <text x="40" y="336">anchor the scale</text>
+                    <path d="M 140 305 L 200 275" stroke="#88bbff" fill="none" stroke-width="1" stroke-dasharray="3 3"/>
+                </g>
+            </svg>
+            <div class="figcap">Bands: &lt;40 red &middot; 40–60 orange &middot; 60–75 yellow &middot; 75–90 green &middot; 90+ teal. Label under the number matches the arc&rsquo;s colour so the meaning is reinforced in words as well as hue.</div>
+        </div>
+
+        <h3>DOB</h3>
+        <p>Persisted as an ISO&nbsp;8601 date string in <code>@AppStorage(&quot;heartmap.dob&quot;)</code> &mdash; SwiftUI can&rsquo;t natively persist <code>Optional&lt;Date&gt;</code> so we round-trip through <code>ISO8601DateFormatter</code>. Editable at any time via a gear button on the Health tab; the sheet uses a wheel <code>DatePicker</code> with a 1905&ndash;2016 range. No &ldquo;first-run&rdquo; gating &mdash; the tab just shows a friendly prompt if DOB isn&rsquo;t set.</p>
+
+        <h3>Evidence base</h3>
+        <ul>
+            <li><strong>AHA Life&rsquo;s Essential 8</strong> &mdash; Circulation 2022 Presidential Advisory.</li>
+            <li><strong>Paris / Whitehall / Framingham</strong> &mdash; Nature 2024 meta-analysis of RHR change vs lifespan.</li>
+            <li><strong>Health eHeart</strong> &mdash; UCSF real-world RHR percentiles by age.</li>
+            <li><strong>Lee et al. 2019</strong> &mdash; Lancet Public Health, daily steps and all-cause mortality meta-analysis of 15 cohorts.</li>
+            <li><strong>Mass General Brigham 2024</strong> &mdash; 4,000-step threshold for CVD risk reduction in older women.</li>
+        </ul>
+
+        <h3>What this is not</h3>
+        <p>A diagnosis, a clinical instrument, or a prescription. It&rsquo;s a derived summary of two signals from Apple Health, mapped to published population-level trends, presented as a calming monthly number. The app carries a disclaimer both on the Health tab itself and inside the DOB sheet. All scoring math is pure-function, deterministic, and unit-tested, so the numbers it emits are at least <em>reproducible</em> &mdash; they&rsquo;re just not medical.</p>
+    </div>
+
+    <div class="section" id="testing">
+        <h2>12 &mdash; Testability</h2>
+        <p>The interesting logic &mdash; bucketing, demo generation, activity correlation, smoothing, colour mapping, cache round-trip, mode persistence &mdash; is all <em>pure</em>. No singletons to mock, no system frameworks to fake. 55 Swift Testing tests run in ~1 s:</p>
+        <ul>
+            <li><span class="pill">HR aggregator</span> minute-of-day bucketing, multi-sample averaging, range filtering, custom bucket counts (any divisor of 1440), empty grids</li>
+            <li><span class="pill">step aggregator</span> 30-min bucket summing, month filtering, custom bucket counts, empty input, daily-total derivation</li>
+            <li><span class="pill">HR demo</span> determinism, BPM range plausibility, density once aggregated</li>
+            <li><span class="pill">step demo</span> determinism, plausible daily totals, workouts produce expected bucket spikes</li>
+            <li><span class="pill">HR correlator</span> workout-to-peak by midpoint distance, step-count attachment, ignoring out-of-day workouts, top-N ordering, empty inputs, days-with-no-data filtering</li>
+            <li><span class="pill">step correlator</span> peak-bucket finding, workout midpoint match, prefer supplied daily totals, fall back to grid sum</li>
+            <li><span class="pill">heart colour</span> fixed-scale endpoints, red plateau at 180+, orange-red at 150, yellow at 140, clamping</li>
+            <li><span class="pill">step colour</span> deep forest at 0, green at 1000, lime at 2000, gold at 3000, amber at 4000+, clamping, distinct from no-data</li>
+            <li><span class="pill">DisplayMode</span> fixed scale constants, rawValue round-trip</li>
+            <li><span class="pill">smoothing</span> spike flattening, empty rows untouched, data/no-data boundary</li>
+            <li><span class="pill">cache</span> heart/step grid plist round-trip, missing returns nil, clear removes files, empty grids tolerate ±∞ sentinel</li>
+            <li><span class="pill">ViewModel</span> mode flip persists, initialMode overrides persisted, end-to-end demo load populates both modes</li>
+            <li><span class="pill">health analyzer</span> RHR score boundaries + monotonicity + age shift; steps score boundaries + monotonicity + clamping; RHR from daily-min-bucket skipping empty days; average daily steps ignoring empty days; end-to-end composite; steps-only fallback; nil only when both grids absent; missing DOB handled; age at mid-month; Tanaka max-HR + nil-age default; zone boundaries by age; moderate/vigorous minute counting; per-week conversion handles month length; weekly-equivalent doubles vigorous; active-minutes score boundaries + cap + monotonicity; efficiencyPoints extraction + mismatched-grid rejection + threshold filter; linearRegression recovers known slopes + nil on too-few-points or vertical-line data + realistic-scatter slope lands in plausible range</li>
+        </ul>
+    </div>
+
+    <div class="section" id="cli">
+        <h2>13 &mdash; CLI export &amp; launch args</h2>
+        <p>An <code>ExportRunner</code> intercepts <code>-export</code> in <code>HeartMapApp.init()</code>, emits a single JSON document bracketed by <code>&lt;&lt;&lt;HEARTMAP-EXPORT-BEGIN</code>/<code>HEARTMAP-EXPORT-END&gt;&gt;&gt;</code> markers, and calls <code>exit(0)</code> before the UI appears. Demo data only &mdash; runs synchronously using the deterministic generators, so output is stable across runs.</p>
+        <pre>$ xcrun simctl launch --console-pty booted com.pwilliams.HeartMap -export peaks steps 0
+&lt;&lt;&lt;HEARTMAP-EXPORT-BEGIN
+{
+  "mode" : "steps",
+  "monthIndex" : 0,
+  "peaks" : [
+    {
+      "dayOfMonth" : 10,
+      "peakHour" : 7,
+      "peakValue" : 3542,
+      "stepCount" : 14813,
+      "workout" : { "activity": "Run", ... }
+    },
+    ...
+  ]
+}
+HEARTMAP-EXPORT-END&gt;&gt;&gt;</pre>
+
+        <p>Combined with launch-arg-driven mode selection (<code>-mode heart</code>, <code>-mode demo-steps</code>, etc.) this lets shell scripts run build-verify-iterate loops entirely from the command line.</p>
+    </div>
+
+    <div class="section" id="filemap">
+        <h2>14 &mdash; File map</h2>
+<pre>HeartMap/
+├── App/
+│   ├── HeartMapApp.swift          @main + ExportRunner
+│   │                              (CLI JSON export for validation scripts)
+│   └── ContentView.swift          Header (title + splines toggle +
+│                                  mode toggle) + Metal + connectors +
+│                                  overlays + nav + footer
+├── Models/
+│   ├── DisplayMode.swift          .heart / .steps enum with fixed
+│   │                              scale endpoints + colour ramps
+│   ├── HeartRateData.swift        HeartRateSample, HeartRateGrid,
+│   │                              WorkoutSession, DayActivity,
+│   │                              Aggregator, ActivityCorrelator
+│   ├── StepData.swift             StepSample, StepGrid,
+│   │                              StepAggregator, StepActivityCorrelator
+│   └── HealthScore.swift          MonthHealthScore + HealthAnalyzer
+│                                  (pure-function scoring pipeline)
+├── Services/
+│   ├── HealthKitService.swift     Actor. HR + workouts +
+│   │                              fetchBucketedSteps (30-min buckets)
+│   ├── DemoDataGenerator.swift    Deterministic HR + workouts +
+│   │                              matching 30-min step buckets
+│   └── GridCacheStore.swift       JSON plist cache in caches/HeartMap/v1/
+│                                  with ±∞ sentinel strategy
+├── ViewModels/
+│   └── HeartMapViewModel.swift    Dual 24-month caches, persisted
+│                                  display mode, three-phase load
+├── Views/
+│   ├── HeartMapMetalView.swift    SwiftUI ↔ MTKView bridge
+│   ├── MonthSlider.swift          Drag-scroll slider with haptics
+│   ├── ModeToggle.swift           Segmented header pill
+│   ├── ScaleOverlay.swift         Top-left: mode-aware colour scale
+│   │                              + loading gauge
+│   ├── ActivityOverlay.swift      Top-right: icon-left peak cards,
+│   │                              rank-keyed anchor reporting
+│   ├── AxisLabels.swift           Numeric labels projected via renderer
+│   ├── PeakConnectors.swift       Animatable Shape splines + end dots,
+│   │                              AnimatablePair(day, hour)
+│   ├── HealthView.swift           Health tab pane (gauge + month slider
+│   │                              + component cards / efficiency detail
+│   │                              + disclaimer)
+│   ├── HealthGauge.swift          Circular 0–100 gauge: band-coloured
+│   │                              arc over full-spectrum rail
+│   ├── HREfficiencyScatter.swift  Tap-to-expand Canvas scatter: steps/30m
+│   │                              vs BPM + least-squares best-fit line,
+│   │                              BPM-per-1k-steps slope headline
+│   ├── AppTabBar.swift            Map / Health bottom tab bar
+│   └── DOBSettingsSheet.swift     Wheel DatePicker, persisted via
+│                                  @AppStorage("heartmap.dob") ISO
+├── Rendering/
+│   ├── HeartMapRenderer.swift     Mesh build (smoothed Y + raw colour),
+│   │                              mask-aware smoothing, mode crossfade,
+│   │                              camera, project(), surfaceYAt,
+│   │                              surfaceTargetYAt
+│   └── Shaders.metal              surface_vertex / surface_fragment
+├── Assets.xcassets/               Three icon variants
+├── Info.plist                     NSHealthShareUsageDescription
+└── HeartMap.entitlements          com.apple.developer.healthkit
+HeartMapTests/
+└── HeartMapTests.swift            91 pure-logic tests</pre>
+    </div>
+</body>
+</html>

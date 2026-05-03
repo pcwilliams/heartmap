@@ -1,0 +1,613 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		HM00000000000000000000A1 /* HeartMapApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000001 /* HeartMapApp.swift */; };
+		HM00000000000000000000A2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000002 /* ContentView.swift */; };
+		HM00000000000000000000A3 /* HeartRateData.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000003 /* HeartRateData.swift */; };
+		HM00000000000000000000A4 /* HealthKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000004 /* HealthKitService.swift */; };
+		HM00000000000000000000A5 /* DemoDataGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000005 /* DemoDataGenerator.swift */; };
+		HM00000000000000000000A6 /* HeartMapViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000006 /* HeartMapViewModel.swift */; };
+		HM00000000000000000000A7 /* HeartMapMetalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000007 /* HeartMapMetalView.swift */; };
+		HM00000000000000000000A8 /* MonthSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000008 /* MonthSlider.swift */; };
+		HM00000000000000000000B0 /* ScaleOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000011 /* ScaleOverlay.swift */; };
+		HM00000000000000000000B1 /* ActivityOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000012 /* ActivityOverlay.swift */; };
+		HM00000000000000000000B2 /* AxisLabels.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000013 /* AxisLabels.swift */; };
+		HM00000000000000000000B3 /* DisplayMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000014 /* DisplayMode.swift */; };
+		HM00000000000000000000B4 /* StepData.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000015 /* StepData.swift */; };
+		HM00000000000000000000B5 /* ModeToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000016 /* ModeToggle.swift */; };
+		HM00000000000000000000B6 /* GridCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000017 /* GridCacheStore.swift */; };
+		HM00000000000000000000B7 /* PeakConnectors.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000018 /* PeakConnectors.swift */; };
+		HM00000000000000000000B8 /* HealthScore.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000019 /* HealthScore.swift */; };
+		HM00000000000000000000B9 /* HealthGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000001A /* HealthGauge.swift */; };
+		HM00000000000000000000BA /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000001B /* HealthView.swift */; };
+		HM00000000000000000000BB /* AppTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000001C /* AppTabBar.swift */; };
+		HM00000000000000000000BC /* DOBSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000001D /* DOBSettingsSheet.swift */; };
+		HM00000000000000000000BD /* HREfficiencyScatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000001E /* HREfficiencyScatter.swift */; };
+		HM00000000000000000000BE /* SharedUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000001F /* SharedUI.swift */; };
+		HM00000000000000000000A9 /* HeartMapRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM0000000000000000000009 /* HeartMapRenderer.swift */; };
+		HM00000000000000000000AA /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000000A /* Shaders.metal */; };
+		HM00000000000000000000AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000000B /* Assets.xcassets */; };
+		HM00000000000000000000AC /* HeartMapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = HM000000000000000000000C /* HeartMapTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		HM0000000000000000000080 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = HM0000000000000000000020 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = HM0000000000000000000030;
+			remoteInfo = HeartMap;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		HM0000000000000000000001 /* HeartMapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartMapApp.swift; sourceTree = "<group>"; };
+		HM0000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		HM0000000000000000000003 /* HeartRateData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartRateData.swift; sourceTree = "<group>"; };
+		HM0000000000000000000004 /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
+		HM0000000000000000000005 /* DemoDataGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataGenerator.swift; sourceTree = "<group>"; };
+		HM0000000000000000000006 /* HeartMapViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartMapViewModel.swift; sourceTree = "<group>"; };
+		HM0000000000000000000007 /* HeartMapMetalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartMapMetalView.swift; sourceTree = "<group>"; };
+		HM0000000000000000000008 /* MonthSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthSlider.swift; sourceTree = "<group>"; };
+		HM0000000000000000000009 /* HeartMapRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartMapRenderer.swift; sourceTree = "<group>"; };
+		HM000000000000000000000A /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		HM000000000000000000000B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		HM000000000000000000000C /* HeartMapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartMapTests.swift; sourceTree = "<group>"; };
+		HM000000000000000000000D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		HM000000000000000000000E /* HeartMap.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HeartMap.entitlements; sourceTree = "<group>"; };
+		HM000000000000000000000F /* HeartMap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HeartMap.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		HM0000000000000000000010 /* HeartMapTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HeartMapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		HM0000000000000000000011 /* ScaleOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScaleOverlay.swift; sourceTree = "<group>"; };
+		HM0000000000000000000012 /* ActivityOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityOverlay.swift; sourceTree = "<group>"; };
+		HM0000000000000000000013 /* AxisLabels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AxisLabels.swift; sourceTree = "<group>"; };
+		HM0000000000000000000014 /* DisplayMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayMode.swift; sourceTree = "<group>"; };
+		HM0000000000000000000015 /* StepData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepData.swift; sourceTree = "<group>"; };
+		HM0000000000000000000016 /* ModeToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModeToggle.swift; sourceTree = "<group>"; };
+		HM0000000000000000000017 /* GridCacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridCacheStore.swift; sourceTree = "<group>"; };
+		HM0000000000000000000018 /* PeakConnectors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeakConnectors.swift; sourceTree = "<group>"; };
+		HM0000000000000000000019 /* HealthScore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthScore.swift; sourceTree = "<group>"; };
+		HM000000000000000000001A /* HealthGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthGauge.swift; sourceTree = "<group>"; };
+		HM000000000000000000001B /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
+		HM000000000000000000001C /* AppTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTabBar.swift; sourceTree = "<group>"; };
+		HM000000000000000000001D /* DOBSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DOBSettingsSheet.swift; sourceTree = "<group>"; };
+		HM000000000000000000001E /* HREfficiencyScatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HREfficiencyScatter.swift; sourceTree = "<group>"; };
+		HM000000000000000000001F /* SharedUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUI.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		HM0000000000000000000040 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		HM0000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		HM0000000000000000000050 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000051 /* HeartMap */,
+				HM0000000000000000000052 /* HeartMapTests */,
+				HM0000000000000000000053 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000051 /* HeartMap */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000060 /* App */,
+				HM0000000000000000000061 /* Models */,
+				HM0000000000000000000062 /* Services */,
+				HM0000000000000000000063 /* ViewModels */,
+				HM0000000000000000000064 /* Views */,
+				HM0000000000000000000065 /* Rendering */,
+				HM000000000000000000000B /* Assets.xcassets */,
+				HM000000000000000000000D /* Info.plist */,
+				HM000000000000000000000E /* HeartMap.entitlements */,
+			);
+			path = HeartMap;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000052 /* HeartMapTests */ = {
+			isa = PBXGroup;
+			children = (
+				HM000000000000000000000C /* HeartMapTests.swift */,
+			);
+			path = HeartMapTests;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000053 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				HM000000000000000000000F /* HeartMap.app */,
+				HM0000000000000000000010 /* HeartMapTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000060 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000001 /* HeartMapApp.swift */,
+				HM0000000000000000000002 /* ContentView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000061 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000003 /* HeartRateData.swift */,
+				HM0000000000000000000014 /* DisplayMode.swift */,
+				HM0000000000000000000015 /* StepData.swift */,
+				HM0000000000000000000019 /* HealthScore.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000062 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000004 /* HealthKitService.swift */,
+				HM0000000000000000000005 /* DemoDataGenerator.swift */,
+				HM0000000000000000000017 /* GridCacheStore.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000063 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000006 /* HeartMapViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000064 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000007 /* HeartMapMetalView.swift */,
+				HM0000000000000000000008 /* MonthSlider.swift */,
+				HM0000000000000000000011 /* ScaleOverlay.swift */,
+				HM0000000000000000000012 /* ActivityOverlay.swift */,
+				HM0000000000000000000013 /* AxisLabels.swift */,
+				HM0000000000000000000016 /* ModeToggle.swift */,
+				HM0000000000000000000018 /* PeakConnectors.swift */,
+				HM000000000000000000001A /* HealthGauge.swift */,
+				HM000000000000000000001B /* HealthView.swift */,
+				HM000000000000000000001C /* AppTabBar.swift */,
+				HM000000000000000000001D /* DOBSettingsSheet.swift */,
+				HM000000000000000000001E /* HREfficiencyScatter.swift */,
+				HM000000000000000000001F /* SharedUI.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		HM0000000000000000000065 /* Rendering */ = {
+			isa = PBXGroup;
+			children = (
+				HM0000000000000000000009 /* HeartMapRenderer.swift */,
+				HM000000000000000000000A /* Shaders.metal */,
+			);
+			path = Rendering;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		HM0000000000000000000030 /* HeartMap */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = HM0000000000000000000070 /* Build configuration list for PBXNativeTarget "HeartMap" */;
+			buildPhases = (
+				HM0000000000000000000031 /* Sources */,
+				HM0000000000000000000040 /* Frameworks */,
+				HM0000000000000000000032 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HeartMap;
+			productName = HeartMap;
+			productReference = HM000000000000000000000F /* HeartMap.app */;
+			productType = "com.apple.product-type.application";
+		};
+		HM0000000000000000000033 /* HeartMapTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = HM0000000000000000000071 /* Build configuration list for PBXNativeTarget "HeartMapTests" */;
+			buildPhases = (
+				HM0000000000000000000034 /* Sources */,
+				HM0000000000000000000041 /* Frameworks */,
+				HM0000000000000000000035 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				HM0000000000000000000081 /* PBXTargetDependency */,
+			);
+			name = HeartMapTests;
+			productName = HeartMapTests;
+			productReference = HM0000000000000000000010 /* HeartMapTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		HM0000000000000000000020 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					HM0000000000000000000030 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					HM0000000000000000000033 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = HM0000000000000000000030;
+					};
+				};
+			};
+			buildConfigurationList = HM0000000000000000000072 /* Build configuration list for PBXProject "HeartMap" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = HM0000000000000000000050;
+			productRefGroup = HM0000000000000000000053 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				HM0000000000000000000030 /* HeartMap */,
+				HM0000000000000000000033 /* HeartMapTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		HM0000000000000000000032 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				HM00000000000000000000AB /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		HM0000000000000000000035 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		HM0000000000000000000031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				HM00000000000000000000A1 /* HeartMapApp.swift in Sources */,
+				HM00000000000000000000A2 /* ContentView.swift in Sources */,
+				HM00000000000000000000A3 /* HeartRateData.swift in Sources */,
+				HM00000000000000000000A4 /* HealthKitService.swift in Sources */,
+				HM00000000000000000000A5 /* DemoDataGenerator.swift in Sources */,
+				HM00000000000000000000A6 /* HeartMapViewModel.swift in Sources */,
+				HM00000000000000000000A7 /* HeartMapMetalView.swift in Sources */,
+				HM00000000000000000000A8 /* MonthSlider.swift in Sources */,
+				HM00000000000000000000B0 /* ScaleOverlay.swift in Sources */,
+				HM00000000000000000000B1 /* ActivityOverlay.swift in Sources */,
+				HM00000000000000000000B2 /* AxisLabels.swift in Sources */,
+				HM00000000000000000000B3 /* DisplayMode.swift in Sources */,
+				HM00000000000000000000B4 /* StepData.swift in Sources */,
+				HM00000000000000000000B5 /* ModeToggle.swift in Sources */,
+				HM00000000000000000000B6 /* GridCacheStore.swift in Sources */,
+				HM00000000000000000000B7 /* PeakConnectors.swift in Sources */,
+				HM00000000000000000000B8 /* HealthScore.swift in Sources */,
+				HM00000000000000000000B9 /* HealthGauge.swift in Sources */,
+				HM00000000000000000000BA /* HealthView.swift in Sources */,
+				HM00000000000000000000BB /* AppTabBar.swift in Sources */,
+				HM00000000000000000000BC /* DOBSettingsSheet.swift in Sources */,
+				HM00000000000000000000BD /* HREfficiencyScatter.swift in Sources */,
+				HM00000000000000000000BE /* SharedUI.swift in Sources */,
+				HM00000000000000000000A9 /* HeartMapRenderer.swift in Sources */,
+				HM00000000000000000000AA /* Shaders.metal in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		HM0000000000000000000034 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				HM00000000000000000000AC /* HeartMapTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		HM0000000000000000000081 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = HM0000000000000000000030 /* HeartMap */;
+			targetProxy = HM0000000000000000000080 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		HM0000000000000000000090 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		HM0000000000000000000091 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		HM0000000000000000000092 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HeartMap/HeartMap.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L7GB763YG3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HeartMap/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HeartMap;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pwilliams.HeartMap;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		HM0000000000000000000093 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HeartMap/HeartMap.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L7GB763YG3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HeartMap/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HeartMap;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pwilliams.HeartMap;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		HM0000000000000000000094 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L7GB763YG3;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pwilliams.HeartMapTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HeartMap.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HeartMap";
+			};
+			name = Debug;
+		};
+		HM0000000000000000000095 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L7GB763YG3;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pwilliams.HeartMapTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HeartMap.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HeartMap";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		HM0000000000000000000070 /* Build configuration list for PBXNativeTarget "HeartMap" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				HM0000000000000000000092 /* Debug */,
+				HM0000000000000000000093 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		HM0000000000000000000071 /* Build configuration list for PBXNativeTarget "HeartMapTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				HM0000000000000000000094 /* Debug */,
+				HM0000000000000000000095 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		HM0000000000000000000072 /* Build configuration list for PBXProject "HeartMap" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				HM0000000000000000000090 /* Debug */,
+				HM0000000000000000000091 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = HM0000000000000000000020 /* Project object */;
+}

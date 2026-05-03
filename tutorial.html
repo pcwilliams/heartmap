@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartMap - Build Tutorial</title>
+    <style>
+        :root {
+            --bg: #0a0a14;
+            --surface: #12121f;
+            --border: #1e1e3a;
+            --text: #e0e0f0;
+            --accent: #ff5577;
+            --prompt-bg: #0d1a2a;
+            --response-bg: #1a0d2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', system-ui, sans-serif;
+            padding: 2rem;
+            line-height: 1.7;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #0066ff, #00ccff, #00ff88, #ffcc00, #ff4400);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+        .step { margin-bottom: 2rem; }
+        .step-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff5577, #ff8855);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+        .step-title {
+            display: inline;
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+        .prompt {
+            background: var(--prompt-bg);
+            border-left: 3px solid #0066ff;
+            border-radius: 0 8px 8px 0;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+        .prompt::before {
+            content: "Prompt: ";
+            font-weight: bold;
+            font-style: normal;
+            color: #4488ff;
+        }
+        .response {
+            background: var(--response-bg);
+            border-left: 3px solid #8844ff;
+            border-radius: 0 8px 8px 0;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+        }
+        .response::before {
+            content: "Approach: ";
+            font-weight: bold;
+            color: #aa66ff;
+        }
+        .outcome {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+        }
+        .outcome::before {
+            content: "Outcome: ";
+            font-weight: bold;
+            color: #00cc88;
+        }
+        .tech-note {
+            background: #1a1a0d;
+            border-left: 3px solid #ccaa00;
+            border-radius: 0 8px 8px 0;
+            padding: 0.75rem 1rem;
+            margin: 0.75rem 0;
+            font-size: 0.9rem;
+        }
+        .tech-note::before {
+            content: "Technical note: ";
+            font-weight: bold;
+            color: #ccaa00;
+        }
+        code {
+            background: #0d0d1a;
+            color: #aaddff;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>HeartMap</h1>
+    <p class="subtitle">Build Tutorial — A conversation-driven development narrative</p>
+
+    <div style="text-align: center; margin: 32px 0 40px;">
+        <div style="display:flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+            <div style="background: #000; border-radius: 36px; padding: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+                <img src="heartmap-bpm.png" alt="Heart rate surface" style="width: 200px; border-radius: 22px; display: block;" />
+            </div>
+            <div style="background: #000; border-radius: 36px; padding: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+                <img src="heartmap-steps.png" alt="Step count surface" style="width: 200px; border-radius: 22px; display: block;" />
+            </div>
+            <div style="background: #000; border-radius: 36px; padding: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);">
+                <img src="heartmap-score.png" alt="Heart Score" style="width: 200px; border-radius: 22px; display: block;" />
+            </div>
+        </div>
+        <p style="color: #888; font-size: 0.85rem; margin-top: 16px;">Where we ended up — three views across two tabs, all from the same HealthKit data.</p>
+    </div>
+
+    <div class="step">
+        <span class="step-number">1</span><h3 class="step-title">The starting idea</h3>
+        <div class="prompt">
+            "You did such a great job with my iOS app Spectrum that I would like a new app called HeartMap that takes my heart beats per minute readings from Apple Health on my iPhone 16 Pro, and draws a 3D surface chart much like the surface mode in Spectrum, plotting heart rate vertically, time of day across the front axis and day of month going back into the distance, this time colour-coded by heart rate (i.e. height). I want a horizontal slider across the bottom that allows me to drag-scroll through history going back per month."
+        </div>
+        <div class="response">
+            Re-use Spectrum's surface pipeline as the model — the camera, MVP matrix, and triangle-mesh approach all transferred almost directly. The differences: input is a HealthKit query rather than an FFT, the colour key is height (BPM) rather than the X-axis (frequency band), and the time dimension is months rather than seconds of audio history.
+        </div>
+        <div class="outcome">
+            A scaffold of nine Swift files plus a Metal shader pair, an entitlements file for HealthKit, a hand-written <code>project.pbxproj</code>, and a shared scheme so <code>xcodebuild</code> can find it without the GUI.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">2</span><h3 class="step-title">Beautiful out of the box, even in the simulator</h3>
+        <div class="prompt">
+            "The priority is that this is BEAUTIFUL and smooth. Please write tests, test with dummy data in unit tests and in the simulator, and build and prepare for direct deployment from the command line rather than me having to open Xcode."
+        </div>
+        <div class="response">
+            HealthKit returns nothing in the simulator, so the surface would be a flat empty plane on every screenshot run. Build a deterministic <code>DemoDataGenerator</code> that synthesises plausible BPM values from a circadian curve plus daily workout bumps plus seasonal drift plus noise. Wire it as an automatic fallback whenever HealthKit returns an empty array, and expose <code>-mode demo</code> as a launch argument to force it.
+        </div>
+        <div class="tech-note">
+            The generator uses a SplitMix64 PRNG seeded explicitly so tests can pin the output. Adjacent samples differ subtly because of per-sample jitter, but the same seed always produces the same array — which is what makes the determinism tests possible.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">3</span><h3 class="step-title">Deploying to a real device</h3>
+        <div class="prompt">"Please can you deploy to Paul's iPhone 16 Pro?"</div>
+        <div class="response">
+            <code>xcodebuild</code> for an unsigned simulator build is automatic; signing for device is not. The first attempt failed twice — once because Xcode's keychain credentials were stale (no <code>Xcode-Token</code>), and once because the wildcard <code>iOS Team Provisioning Profile: *</code> can't carry the HealthKit entitlement. After signing back into Xcode and retrying with <code>-allowProvisioningUpdates</code>, Xcode auto-registered an explicit App ID for <code>com.pwilliams.HeartMap</code> with HealthKit enabled and generated a matching profile.
+        </div>
+        <div class="tech-note">
+            Wildcard provisioning profiles can never include capabilities that require explicit App IDs — HealthKit, App Groups, iCloud, push notifications. The first device deploy of any new bundle ID with one of these capabilities needs <code>-allowProvisioningUpdates</code> (and a signed-in Xcode) so the toolchain can talk to the developer portal.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">4</span><h3 class="step-title">"Zoom out a bit, and the slider is slow"</h3>
+        <div class="prompt">
+            "Can we zoom out a bit so it doesn't clip? Also the screen draw rate is very slow when moving the slider — it should update at 60 fps."
+        </div>
+        <div class="response">
+            Two unrelated bugs. The clipping was a camera-distance issue: pushing the camera back from 3.4 to 4.6 gave the surface room to breathe.
+        </div>
+        <div class="response">
+            The slider sluggishness was more interesting. <code>MTKView</code>'s <code>CADisplayLink</code> runs on the main thread by default, so anything that blocks main blocks the render loop. The first version of the view model re-aggregated <em>all</em> samples on every drag step — for a year of history at 5-minute intervals that's about 100 000 samples re-bucketed on the main thread per slider tick. The render loop was starving.
+        </div>
+        <div class="response">
+            The fix: pre-build a grid for every month in the history window <em>once</em>, at load time, and cache them in an array. Switching months becomes an O(1) array lookup. The aggregation cost is paid once and amortised across the entire session, and the slider drops back to 60 fps instantly.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">5</span><h3 class="step-title">Background loading + flat-when-loading</h3>
+        <div class="prompt">"The initial compute takes many seconds. Can we do it on a background thread and update the display as soon as we have the current month? And when we switch months, can the surface transition smoothly between points? An indication of how the calculation is progressing would be great. If we don't have the data yet when rendering, show flat rather than other month's data."</div>
+        <div class="response">
+            Move the per-month aggregation to a <code>userInitiated</code> detached task. Build the current month first, publish it immediately, then stream the remaining months in on a <code>utility</code>-priority background task that calls back to the main actor as each one finishes. Add a <code>monthsLoaded: Int</code> published property so the SwiftUI overlay can show a progress bar.
+        </div>
+        <div class="response">
+            For smooth point-by-point morphing, switch the renderer to a fixed 31-row grid: shorter months pad the back rows. This keeps mesh dimensions stable across month changes so the per-cell lerp from <code>displayHeights → targetHeights</code> always has matching slots to interpolate between.
+        </div>
+        <div class="response">
+            For the "no data yet" case, expose a <code>setEmpty()</code> on the renderer that morphs the surface down to the floor. <code>HeartMapMetalView.updateUIView</code> calls it whenever <code>currentGrid</code> is nil — so scrolling to a not-yet-built month drops the surface to flat instead of holding stale data on screen, and the new grid morphs up from the floor as soon as it lands.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">6</span><h3 class="step-title">Activity correlation overlay</h3>
+        <div class="prompt">"I'd like to make sense of the peaks — try and correlate with high step count or workouts, other health activity. Show that in another overlay top right."</div>
+        <div class="response">
+            Extend <code>HealthKitService</code> with <code>fetchWorkouts</code> (using <code>HKObjectType.workoutType()</code>) and <code>fetchDailySteps</code> (using <code>HKStatisticsCollectionQuery</code> with cumulative-sum 1-day intervals). Combine all three reads into a single authorization prompt. Fetch in parallel via <code>async let</code>.
+        </div>
+        <div class="response">
+            Add an <code>ActivityCorrelator.dayActivities</code> pure function that walks each day in the grid, finds the peak BPM bucket, and pairs it with the workout whose midpoint sits closest in time on the same day. <code>topPeaks(_:limit:)</code> sorts by descending peak. Render the results in a new <code>ActivityOverlay.swift</code> top-right of the surface, with each row showing the workout SF Symbol, the BPM, the day-of-month + time, and the day's step count.
+        </div>
+        <div class="response">
+            Mirror the same data on the demo path with <code>DemoActivityGenerator</code>: weekday morning HIIT/Run/Strength/Cycle, daily evening walk, plausible step totals — all deterministic so the simulator screenshots are stable.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">7</span><h3 class="step-title">Higher resolution + smoothing</h3>
+        <div class="prompt">"Do we only have approx 24 points per day to plot? Can we make the chart profile smoother by interpolating?"</div>
+        <div class="response">
+            We had 24 buckets (hourly), but Apple Watch logs every 4–6 minutes so we had plenty of source data. Bumped the default to <strong>48 buckets</strong> (30-minute slots) to reveal warm-up ramps and post-workout recovery curves the hour blocks were averaging away. Switched the aggregator to bucket by <em>minutes-of-day</em> (<code>hour * 60 + minute</code>) so any divisor of 1440 works — 24/48/96/144/288 — with no precondition crashes.
+        </div>
+        <div class="response">
+            Added a <strong>two-pass separable [1, 2, 1] / 4 blur</strong> in the renderer. The blur is mask-aware: only smooths cells with data, falls back to the centre value at the data/no-data boundary so the edge stays crisp.
+        </div>
+        <div class="tech-note">
+            The first build with 48 buckets crashed instantly: the aggregator's old precondition was <code>24 % bucketsPerDay == 0</code>, which 48 fails. Caught only by checking the simulator log instead of trusting the green build result. Worth noting for future similar precondition changes — the build succeeds but the app traps on launch.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">8</span><h3 class="step-title">Layout polish: alignment, zoom, space</h3>
+        <div class="prompt">"Can we keep the activity icons vertically aligned so they don't jump around? Also zoom slightly out to stop left edge clipping, and use more space towards the bottom — a taller surface map is possible. And a subtle x y and z axis showing the scales of each axis."</div>
+        <div class="response">
+            For icon alignment, swap the row layout in <code>ActivityOverlay</code>: text column on the left in a fixed 110-pt frame, icon column on the right with a 22-pt frame. Now icons stay in a perfectly vertical strip regardless of how many digits the BPM has.
+        </div>
+        <div class="response">
+            Camera distance pushed from 4.6 to 5.2; ContentView paddings tightened so the Metal view's <code>frame(maxHeight: .infinity)</code> consumes all the slack.
+        </div>
+        <div class="response">
+            Drew subtle 3D axis lines in Metal at the back-left corner with tick marks. Added a richer bottom legend in SwiftUI showing the live X / Z / Y scales.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">9</span><h3 class="step-title">Front-edge axes with projected labels + 24 months + restored colour range</h3>
+        <div class="prompt">"I would prefer the day and date axes visible at the front, with numbers on them. We can remove the bpm (y) axis. Let's include 2 years' data, if we have it. Also seem to have lost the full colour range in the surface — eg bpm can go to 157 but I never see red in the surface anymore."</div>
+        <div class="response">
+            Moved the axis lines to the <em>front edge</em> (hours, along zMax) and <em>right edge</em> (days, along xMax) — the two edges closest to the camera. Removed the Y axis line entirely. Tick marks now project outward from the cube every 6 hours / 5 days so labels can sit just past them without overlapping the surface.
+        </div>
+        <div class="response">
+            For the labels themselves: added <code>HeartMapRenderer.project(_:viewSize:)</code> that uses the renderer's MVP to map a world-space point to view coordinates, and a new SwiftUI <code>AxisLabels</code> overlay that places small capsule-backed numeric labels at the projected positions. Disabled the camera orbit (it used to swing ±7°) — keeping the camera locked is what lets the labels stay perfectly stable.
+        </div>
+        <div class="response">
+            Bumped <code>monthsBack</code> from 12 to 24 — two years of history. The progress gauge now reads <code>N/24</code>.
+        </div>
+        <div class="response">
+            The colour-range bug was two compounding issues. First, the auto-scale had a ±4 bpm headroom buffer, so a 157 bpm peak only mapped to ~95 % (orange) instead of 100 %. Second, the smoothing pass reduced peaks by another ~25 %, dragging "should-be-red" cells into the green-yellow zone. Removed the buffer and added a final re-stretch pass after smoothing that finds the post-smooth max and rescales the whole height field so the brightest cell becomes exactly 1.0. The full colour range was restored.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">10</span><h3 class="step-title">A consistent fixed colour scale</h3>
+        <div class="prompt">"I think we should have a consistent colour scale across all months. We can preset it — above 150 should start to be red, by 180 very very red. Let's artificially drop 0 to a much deeper blue, since we know that means no data. And please update all .md and .html files with everything we've learnt."</div>
+        <div class="response">
+            Auto-stretching looked colourful but lied: a 170 bpm peak in January would appear identical to a 140 bpm peak in April because both maps stretched to the full ramp. Switched to a <strong>fixed BPM range</strong> — 40 bpm at the floor, 190 bpm at the top — with breakpoints tuned so the red zone only kicks in around 150 bpm and reaches pure red by 180. Cool blues are reserved for resting and sleep. Months are now directly comparable at a glance.
+        </div>
+        <div class="response">
+            For the "no data" floor, added a <strong>per-cell data mask</strong> alongside the height field. Empty cells render in a distinct deep navy (<code>#0a0f2e</code>) at floor height — visually separate from a real low-bpm blue. The smoothing pass refuses to bleed populated heights into empty cells, so the data/no-data boundary stays crisp instead of feathering.
+        </div>
+        <div class="response">
+            Removed the post-smooth re-stretch (no longer needed — the fixed scale is the whole point). Updated <code>ScaleOverlay</code> to show fixed tick labels (40 / 150 / 190) and a gradient bar with the same breakpoint stops as the renderer. Added five new colour tests covering the endpoints, the 150-bpm transition, the 180-bpm red plateau, the resting blue range, and the no-data colour distinctness.
+        </div>
+        <div class="outcome">
+            24 / 24 tests passing. The October 2025 demo screenshot now shows red workout peaks, yellow midday slopes, cyan recoveries, and blue resting — and any other month renders the same colours for the same BPM values, so a glance at the slider becomes a glance at relative training intensity across two years.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">11</span><h3 class="step-title">A second metric: step count</h3>
+        <div class="prompt">
+            "I'd like to add a toggle (with persisted state) that allows me to switch the 3d surface view from heart rate to step count per hour. Should hopefully be a simple change — same principles of efficient data retrieval, caching, etc. Keep the heart view looking exactly like it does now, but add step count as a toggleable option, with a smooth transition between modes. Maybe a different colour palette for step count — I don't know what yet!"
+        </div>
+        <div class="response">
+            The surface pipeline was already parameterised on grid shape and a fixed colour scale — so a second metric really <em>was</em> mostly a question of adding a parallel data model (<code>StepSample</code>, <code>StepGrid</code>, <code>StepAggregator</code>, <code>StepActivityCorrelator</code>), a fixed scale (0 → 4000 steps / 30-min, with 150-style breakpoints), and a colour ramp (deep forest → teal-green → walking green → lime → gold → amber). Key insight: steps <em>sum</em> within a bucket whereas heart rate <em>averages</em> — natural aggregation for a count.
+        </div>
+        <div class="response">
+            To keep the renderer data-agnostic, introduced a <code>DisplayMode</code> enum that owns both the scale endpoints (<code>.scaleMin</code>, <code>.scaleMax</code>) and the colour ramp function. The renderer gained one generic <code>setGrid(cells:daysInMonth:bucketsPerDay:scaleMin:scaleMax:mode:animated:)</code> entry point; the old <code>setGrid(HeartRateGrid)</code> became a thin convenience wrapper, and a matching <code>setGrid(StepGrid)</code> was added. A mode swap is now just a palette crossfade (~400 ms) overlaid on the normal height morph — no hard pop, no conditional code paths in the shader.
+        </div>
+        <div class="response">
+            A segmented "Heart / Steps" pill in the header toggles modes. The selected mode is written to <code>UserDefaults</code> on every flip; on launch the view model reads it back so the app opens where you left it. CLI args (<code>-mode steps</code>, <code>-mode demo-steps</code>) override the persisted value for screenshot runs.
+        </div>
+        <div class="response">
+            Added a <code>DemoStepGenerator</code> that produces deterministic 30-min step buckets driven by the same circadian pattern and workout list as the HR generator — so demo-mode simulator screenshots of the two views always tell the same story. Daily step totals are summed from bucket samples instead of generated separately, meaning the "12,347 steps that day" number in the overlay is always exactly what the surface shows.
+        </div>
+        <div class="response">
+            Added CLI <code>-export heart-grid N</code> / <code>-export steps-grid N</code> / <code>-export peaks mode N</code> / <code>-export all N</code> flags that make the app run synchronously in <code>HeartMapApp.init()</code>, emit a single JSON document to stdout bracketed with unambiguous markers, and <code>exit(0)</code> before the UI ever comes up. Lets validation scripts verify processed-data shapes without bringing up a UI. Tests jumped from 24 to 53, covering both aggregators, both correlators, the steps colour ramp, DisplayMode persistence, and end-to-end VM loading.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">12</span><h3 class="step-title">Polish — long month names, nav buttons, and a much faster cold start</h3>
+        <div class="prompt">
+            "For long-named months like December, the whole display shifts as the top line won't fit. Also we have lost the month forward/back buttons at the bottom left and right. And data acquisition — presumably the new step data — does seem slow. Can that be optimized?"
+        </div>
+        <div class="response">
+            Header layout: added <code>.lineLimit(1)</code> + <code>.minimumScaleFactor(0.65)</code> to the title, wrapped it in <code>.frame(maxWidth: .infinity, alignment: .leading)</code>, and gave the mode toggle <code>.fixedSize()</code>. The title now shrinks-to-fit in place instead of pushing the toggle off-screen — "December 2025" sits comfortably alongside "Heart / Steps".
+        </div>
+        <div class="response">
+            Month nav: added a <code>‹</code> chevron on the left and <code>›</code> chevron on the right of the slider row. Each ticks the month by one with light haptic feedback; both auto-disable at the ends of the 24-month window so a no-op tap doesn't buzz.
+        </div>
+        <div class="response">
+            The real perf problem was the initial data fetch: the first version ran one huge 24-month HR query plus one huge bucketed-steps query, then built all 24 grids, before publishing anything. For a heavy Apple Watch user that's several seconds of HealthKit I/O while staring at a spinner. Restructured into three phases:
+        </div>
+        <div class="tech-note">
+            <strong>Phase 1 — cache seed (sync).</strong> <code>GridCacheStore</code> reads per-month plist files from the caches directory and publishes the current month instantly.
+            <br><br>
+            <strong>Phase 2 — current-month refresh (~few hundred ms).</strong> Short HK query for just this month, parallel HR + steps, rebuild, publish, update cache.
+            <br><br>
+            <strong>Phase 3 — older months stream in.</strong> One detached utility task walks months 1..23 in order, each with its own bounded HR + steps fetches in parallel, publishing + caching as each lands.
+        </div>
+        <div class="response">
+            Made <code>HeartRateGrid</code> and <code>StepGrid</code> <code>Codable</code>; the cache uses binary-plist format. On subsequent launches every month shows up instantly from disk, and Phase 3 becomes a quiet background refresh that only changes slots if HealthKit has backfilled new data.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">13</span><h3 class="step-title">150 bpm isn't red — tuning the ramp for a 60-year-old</h3>
+        <div class="prompt">
+            "The heart data no longer turns red around 150 bpm, which is where I would like it to since I am 60 years old."
+        </div>
+        <div class="response">
+            Looked at the code: at 150 bpm (normalised 0.733) the old ramp's <code>v &lt; 0.73</code> was "green → yellow" and <code>v &gt;= 0.73</code> started "yellow → red" — so 150 landed at <em>pure yellow</em>, only transitioning toward red by 170+. Rebalanced the breakpoints so 140 is yellow and 150 is already orange-red. The AHA's 85% of max-HR for a 60-year-old (~144) now lands right at the yellow→orange transition. Updated both the Metal ramp and the SwiftUI scale overlay gradient in lockstep; added a new <code>heightColorIsYellowAt140Bpm</code> test and rewrote <code>heightColorIsOrangeAt150Bpm</code> to assert the new colour contract.
+        </div>
+        <div class="response">
+            But the user was <em>still</em> seeing green at 150 on device. Diff'd against a backup copy in iCloud and found the ramp was technically right, but the bug was elsewhere: smoothing. The two-pass <code>[1, 2, 1]/4</code> blur halves an isolated spike each pass — a brief 150 bpm peak flanked by 60 bpm rest gets smoothed to ~0.28, which maps to cyan-green. Demo screenshots (whose peaks reach 180+) masked the bug; the owner's real peaks are at 150 so the whole peak got flattened into the wrong colour band.
+        </div>
+        <div class="response">
+            <strong>The fix — decouple colour from smoothed height.</strong> The renderer now keeps two parallel fields: <code>displayHeights</code> (smoothed) drives the mesh's Y positions so the surface flows; <code>displayColorHeights</code> (raw pre-smooth) drives per-vertex colour so a 150 bpm bucket renders orange-red even where the visible geometry is a gentle hump. Both fields lerp toward their targets in lock-step so month/mode transitions stay smooth.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">14</span><h3 class="step-title">Spline connectors from each peak card to its 3D moment</h3>
+        <div class="prompt">
+            "It looks really nice… but we had spline-like thin lines joining each activity highlight to its moment on the surface. I'm not sure how those got lost, but please add them back!"
+        </div>
+        <div class="response">
+            First took a careful diff against the iCloud backup to verify nothing had been lost — neither version actually had connectors; a prior iteration must have had them. Built new. Added a <code>PeakConnectors</code> SwiftUI view and a <code>PeakAnchorsKey</code> PreferenceKey: each peak row in <code>ActivityOverlay</code> reports its leading-edge anchor in a named <code>"surface"</code> coordinate space; <code>PeakConnectors</code> draws a cubic-Bezier spline from that anchor to the projected 3D peak (via the renderer's own <code>project(world, viewSize:)</code> helper).
+        </div>
+        <div class="response">
+            First attempt: splines hovered in the air above the visible surface. Cause — I was using the RAW peak BPM value to compute the 3D target (y = normalised value × heightScale). But the surface draws at the SMOOTHED height, which is much lower after the blur flattens peaks. Added <code>HeartMapRenderer.surfaceYAt(day:bucket:)</code> so the spline tip reads the actual drawn Y and lands on the visible ridge.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">15</span><h3 class="step-title">Icon-left layout, target-height fix, and animated tip glide</h3>
+        <div class="prompt">
+            "The beginning of each of the splines seems to be stuck in mid air. Perhaps the activity icons need to be on the left of the text, near the spline starts?"
+        </div>
+        <div class="response">
+            Swapped each peak row's <code>HStack</code>: icon-first (22pt), then left-justified text column. Anchor point now reports <code>frame.minX + 11</code> (centre of the icon) so the spline visibly emanates from the icon itself. Also re-keyed anchors by <code>rank</code> rather than <code>dayOfMonth</code> so the START points stay stable across month/mode flips — only the ends animate.
+        </div>
+        <div class="prompt">
+            "Can we animate the spline movement too as we change months?"
+        </div>
+        <div class="response">
+            Made the splines custom SwiftUI <code>Shape</code>s (<code>PeakConnectorShape</code>, <code>PeakEndDotShape</code>) whose <code>animatableData</code> is <code>AnimatablePair&lt;Double, Double&gt;(day, hour)</code>. When peaks change identity (rank 0 goes from day 7 → day 14), SwiftUI interpolates <code>(day, hour)</code> continuously; each intermediate <code>path(in:)</code> bilinearly samples the surface height field at the fractional cell, so the tip glides smoothly across the mesh rather than teleporting.
+        </div>
+        <div class="prompt">
+            "Can the splines end at the peaks rather than the lower surface? Sometimes they end at the peak, sometimes at the base of the surface — if I flip heart/steps mode and back I can see this bug."
+        </div>
+        <div class="response">
+            Root cause: <code>surfaceYAt</code> returns the currently-lerping display height. After a mode flip, the new rank-0 peak's cell might have been a LOW cell in the previous mode — so the display height is still near-zero for the ~1 s it takes to morph to the new target. During that window the spline tip lives at the base instead of on the ridge. Added <code>surfaceTargetYAt</code> which reads <code>targetHeights</code> (the FINAL smoothed height, set immediately on mode change). Spline tips now land on the peak-to-be from frame one; the surface mesh rises to meet them as the morph completes.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">16</span><h3 class="step-title">Opinionated polish — persisted toggle, thinner lines, month abbreviations</h3>
+        <div class="prompt">
+            "Let's add a toggle switch (also persisted) for the splines — it's subjective whether they're likeable! Also make them a little thinner, and perhaps animate them slightly faster to final position?"
+        </div>
+        <div class="response">
+            Added <code>@AppStorage("heartmap.showConnectors")</code> + a circular icon button in the header using <code>point.topleft.down.to.point.bottomright.curvepath</code> (literally a curve). Tapping toggles with a light haptic and a gentle <code>.easeInOut(0.2)</code> fade on the connectors — kept the view mounted in the tree (<code>.opacity(0)</code> when off) so the animatable state isn't reset when the user toggles back. Thinned stroke from 1.1 → 0.8pt. Swapped animation from <code>easeInOut(0.45)</code> → <code>easeOut(0.28)</code> for a snappier landing.
+        </div>
+        <div class="prompt">
+            "I think we should use Month abbreviations so the title never causes location shift of anything."
+        </div>
+        <div class="response">
+            Swapped the date formatter from <code>"MMMM yyyy"</code> to <code>"MMM yyyy"</code> — three-letter abbreviations are a constant width across the calendar, so "December 2025" and "May 2025" occupy the same horizontal footprint. Dropped the <code>.minimumScaleFactor</code> workaround; title renders at full size at every month.
+        </div>
+        <div class="outcome">
+            55 / 55 tests passing. Heart peaks at 150 bpm now unambiguously red-orange. Peak connectors glide smoothly on month/mode changes and always land on the visible ridge. The toggle lets the user opt out of the visual connection when they just want to see the raw surface. Title never shifts layout.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">17</span><h3 class="step-title">A Health tab — cardiovascular score from the same data</h3>
+        <div class="prompt">
+            "I'm thinking of a new mode of operation, perhaps on a new pane in the app — a heart health analysis. Can you research how to use a user-entered date of birth, coupled with the 2 years of heart rate and step data, to come up with a representative 'score' for heart health?"
+        </div>
+        <div class="response">
+            Pulled published guidance: AHA&rsquo;s <em>Life&rsquo;s Essential 8</em> (Circulation 2022), the Paris/Whitehall/Framingham 2024 resting-HR mortality meta-analysis, the Health eHeart study&rsquo;s real-world RHR percentiles by age, Lee 2019 (Lancet Public Health — 7,500 step/day plateau), and Mass General Brigham 2024 (4,000 steps/day floor). Also Tanaka (208 − 0.7·age) as the modern max-HR formula.
+        </div>
+        <div class="prompt">
+            "Let's start with RHR + steps score and simple gauge. One composite ring. Settings-style pane for DOB, settable any time. Tests first, then demo data, then device. Disclaimer that it's just an approximate indication."
+        </div>
+        <div class="response">
+            Wrote <code>HealthAnalyzer</code> as a pure function: takes grids + DOB + monthAnchor, emits a <code>MonthHealthScore</code>. Resting HR derived as the mean of daily minimum-bucket BPM (proxy for sleep-time RHR given 30-min granularity). Age at month midpoint so a birthday doesn&rsquo;t flip scoring mid-month. RHR score piecewise-linear against Health eHeart bands (60 → 100, 75 → 70, 85 → 30, 95 → 0), with ±2 bpm age shift (under-40 lenient, over-60 stricter). Step score piecewise-linear (2k → 10, 4k → 40, 7.5k → 100). 50/50 composite, steps-only fallback when HR missing.
+        </div>
+        <div class="response">
+            18 new tests covering every boundary, monotonicity, age shift, missing inputs, mid-month age, fallback, demo end-to-end. Built a <code>HealthGauge</code> (arc + rail + tip labels), <code>HealthView</code> (gauge, month slider, component cards, disclaimer), <code>AppTabBar</code> (Map / Health), and <code>DOBSettingsSheet</code> with a wheel DatePicker persisted via <code>@AppStorage("heartmap.dob")</code>. DOB defaulted to the owner&rsquo;s actual birthday (30 Oct 1965) so the first-run screenshot makes sense immediately.
+        </div>
+        <div class="prompt">"I'm not sure what the green and red on the dial actually represent?"</div>
+        <div class="response">
+            First attempt used an angular-gradient foreground arc — ambiguous, because the arc was drawing in the opposite direction from the gradient stops. Pivoted to a clearer design: the <strong>rail</strong> shows the full 0→100 spectrum faintly so the reader can always see the scale, and the <strong>foreground arc</strong> is a single SOLID band colour (red/orange/yellow/green/teal) matching the current score&rsquo;s band. The band label underneath the number is tinted the same colour, so the meaning is reinforced in words as well as hue. Tip labels &ldquo;0&rdquo; and &ldquo;100&rdquo; anchor the scale.
+        </div>
+        <div class="prompt">"We should have the month forward/back at the end of the health pane month scroller too."</div>
+        <div class="response">
+            Added matching chevron buttons on either side of the Health pane&rsquo;s month slider, using the same navButton helper factored out of the Map pane. Both panes now navigate identically.
+        </div>
+        <div class="outcome">
+            73 / 73 tests passing. The Health tab renders a big green &ldquo;Excellent&rdquo; gauge for demo data (54 bpm RHR, 11,458 step average). The slider scrolls through 24 months of month-by-month scores. The DOB sheet opens from a gear icon, is editable any time, and carries its own disclaimer. The Map tab is untouched — the refactor hoisted the surface view into a <code>mapPane</code> computed view so both tabs share one view model and one monthIndex.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">18</span><h3 class="step-title">A third score component — Active Minutes</h3>
+        <div class="prompt">
+            "I love it already :) but I'd like to introduce something related to peak heart rate, perhaps duration of elevated heart rate per month?"
+        </div>
+        <div class="response">
+            Built it as a proper third scored component rather than a separate badge. Added the Tanaka formula <code>208 − 0.7 × age</code> (more accurate than <code>220 − age</code> across the adult range), then AHA heart-rate zones: moderate 50–70% of max, vigorous 70%+ (no upper cap — peak rolls into vigorous for the guideline). <code>HealthAnalyzer</code> now counts every 30-min bucket whose average sits in each zone, converts to a per-week average so month length doesn't skew the number, and combines via the AHA equivalence <code>weekly = moderate + 2 × vigorous</code>. Scored linearly against the 150 min/week target, capped at 100.
+        </div>
+        <div class="response">
+            Revised the composite from 50/50 to <strong>30% RHR · 30% steps · 40% active minutes</strong>. Active minutes gets the largest share because it's the AHA Life's Essential 8 physical-activity component — the most directly-actionable and evidence-backed signal we can measure from the data we hold. Fallback path also updated: when HR data is missing for a month, BOTH the RHR and active-minutes components collapse, so the composite downgrades to steps-only (otherwise an absent-HR month would look like a crisis).
+        </div>
+        <div class="response">
+            Added 11 new tests covering Tanaka's formula + nil-age default, zone boundaries for different ages, moderate/vigorous minute counting from a grid, per-week conversion (February vs August), AHA weekly-equivalent doubling, and the score mapping's boundaries + cap + monotonicity. Test count is now 84/84 passing.
+        </div>
+        <div class="response">
+            For the UI: turned the two component cards into three. Had to tighten the card layout (<code>.lineLimit(1)</code> + <code>.minimumScaleFactor</code> on the value + caption) so "11,458" and "2037 min/wk" don't wrap in the narrower columns. The new card shows a short caption that reacts to the weekly minutes: "Limited activity", "Below target", "Approaching target", "Meeting AHA target", "Exceeding target".
+        </div>
+        <div class="outcome">
+            Demo data shows the user comfortably in "Exceeding target" territory (multiple morning workouts a week + daily evening walks all count toward vigorous minutes for a 60-year-old whose vigorous threshold is 116 bpm). The gauge still reads 100/"Excellent" since all three components are maxed; a real user will see the composite move as each component shifts.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">19</span><h3 class="step-title">Cardiovascular efficiency scatter — tap-to-expand</h3>
+        <div class="prompt">
+            "Let's do it! Feel free to proceed without me as I have to get some sleep :)"
+        </div>
+        <div class="response">
+            Built the second feature from the proposal: the HR-vs-steps scatter as a tap-to-expand detail from the ACTIVE MIN card. New pure-function methods on <code>HealthAnalyzer</code>: <code>efficiencyPoints(heartGrid, stepGrid)</code> walks every bucket in the month and emits a <code>(steps, bpm)</code> sample when BOTH streams have data and steps &ge; 100 (a sedentary-bucket filter that keeps the cloud honest). <code>linearRegression(points)</code> does the least-squares math — returns nil for fewer than 3 points or when all X values are identical (vertical-line degenerate).
+        </div>
+        <div class="response">
+            The scatter view is a custom SwiftUI <code>Canvas</code>. Dots are coloured by BPM through the heart ramp (blue at low BPM, red at high) so the visual language matches the Map tab's surface. A dashed best-fit line cuts through the cloud. Headline readout is the slope expressed as "BPM per 1,000 steps" — the cardiovascular cost of exertion, lower is fitter. A dynamic caption narrates the interpretation: "Your heart rises ~32 bpm per extra 1,000 steps in a 30-min window. Lower is fitter — watch this number trend as you scroll months."
+        </div>
+        <div class="response">
+            Expansion UX: tap the ACTIVE MIN card (now sporting a tiny <code>chart.xyaxis.line</code> hint icon in its top-right corner) → the three-card row animates out and the scatter animates in, filling the same vertical space. Close button (X) in the scatter's top-right collapses back. Uses <code>.transition(.opacity.combined(with: .scale(scale: 0.97)))</code> for a subtle expand-in. Light haptic on tap.
+        </div>
+        <div class="response">
+            6 new tests: extracts active buckets above the threshold, rejects mismatched-grid pairs, requires both data streams, recovers a known slope from synthetic data, returns nil for too-few-points, returns nil for vertical-line data, and lands slopes in plausible ranges for realistic fitness data. Test count is now 91/91. Added a <code>-efficiency</code> launch arg to seed the scatter open on first launch so automated screenshot runs can capture the expanded state without simulating a tap.
+        </div>
+        <div class="response">
+            First snapshot had overlapping axis labels (the "bpm" label was colliding with the top tick number). Pivoted to no explicit axis labels — the title "CARDIOVASCULAR EFFICIENCY", the slope headline, the tick numbers, and the narrative caption all make the axes self-explanatory. Simpler and tidier.
+        </div>
+        <div class="outcome">
+            The Health tab is now a three-layer story: gauge (what's my score?) → component cards (why is it that?) → efficiency scatter (is my heart getting more efficient at the work I'm doing?). Each level of detail is available on tap without cluttering the default view. Demo data shows a textbook blue→green→red progression from sedentary to workout buckets, with a slope of ~32 bpm per 1k steps — a bit on the high side because the demo generator produces sharp workout spikes rather than gradual ramp-ups, which real fitness data would show.
+        </div>
+    </div>
+
+    <div class="step">
+        <span class="step-number">∎</span><h3 class="step-title">Where it could go next</h3>
+        <p>HeartMap is at v3.2 — two tabs, three-component cardiovascular score, tap-to-expand efficiency scatter, persisted DOB, 91 tests.</p>
+        <p>Possible follow-ups:</p>
+        <ul style="margin: 0.6rem 0 0.6rem 1.5rem; color: #c0c0d0;">
+            <li>Multi-month overlay on the efficiency scatter — show last month's best-fit line in grey behind the current one, so the trend is visible in a single view rather than requiring manual slider scrubbing.</li>
+            <li>Tap-to-inspect a specific cell on the surface — show day, hour, BPM/steps, and the source app (Apple Watch / Strava / etc.)</li>
+            <li>Optional ridgeline overlay tracing the daily peak across the depth axis — easy because Spectrum's surfaceLines mode already has the technique.</li>
+            <li>Configurable resolution — let the user pick 24 / 48 / 96 buckets for finer detail on quiet months.</li>
+            <li>A complications widget for the Lock Screen showing today's resting / peak BPM or step count.</li>
+            <li>Cross-month trends panel — average resting BPM, total monthly active minutes, weekly load, running / walking / cycling breakdowns.</li>
+            <li>Additional metrics on the same pipeline — sleep, active energy, VO2 max, heart rate variability.</li>
+        </ul>
+    </div>
+</body>
+</html>
+
