@@ -336,6 +336,16 @@ On first device launch the app prompts for read access to **Heart Rate,
 Workouts, and Step Count** in a single combined dialog. Decline and
 HeartMap silently shows demo data — no crash, no blank screen.
 
+## Documentation
+
+- [CLAUDE.md](CLAUDE.md) — developer reference, architecture, and the
+  four skill `@`-refs that bundle in shared iOS / HealthKit / clinical-
+  health / 3D-surface conventions when published
+- [architecture.html](https://pcwilliams.design/dev/heartmap/architecture.html) — interactive Mermaid.js
+  diagrams of the data flow, scene graph, and Metal pipeline
+- [tutorial.html](https://pcwilliams.design/dev/heartmap/tutorial.html) — build narrative tracing how
+  HeartMap evolved through iterative Claude Code conversation
+
 ## Credits
 
 Built through iterative conversation with Claude Code, drawing on the
